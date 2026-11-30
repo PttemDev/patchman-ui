@@ -39,6 +39,7 @@ use tauri::TitleBarStyle;
 #[cfg(any(target_os = "linux", all(debug_assertions, windows)))]
 use tauri_plugin_deep_link::DeepLinkExt;
 
+mod install_location;
 mod nightrun;
 mod plugindev;
 mod security;
@@ -638,7 +639,8 @@ pub fn run() {
             security::security_sudo,
             security::security_update,
             plugindev::plugin_dev_state,
-            plugindev::plugin_dev_restart
+            plugindev::plugin_dev_restart,
+            install_location::app_install_location
         ])
         .plugin(tauri_plugin_shell::init())
         .plugin(tauri_plugin_opener::init())

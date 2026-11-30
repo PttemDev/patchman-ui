@@ -2,7 +2,7 @@ import type { Monaco } from '@monaco-editor/react';
 import type * as MonacoType from 'monaco-editor';
 import i18n from '@/i18n';
 import { useEnvironmentStore } from '@/stores/environmentStore';
-import { findVarTokens, previewValue, suggestVars, varStatus } from './envVarTokens';
+import { NAME_TAIL_RE, OPEN_VAR_RE, findVarTokens, previewValue, suggestVars, varStatus } from './envVarTokens';
 
 // `{{var}}` completion + hover for the request BODY Monaco editors. Monaco
 // providers are global per language, so they're registered once and then act
@@ -43,10 +43,10 @@ function registerProviders(monaco: Monaco) {
       provideCompletionItems(model: MonacoType.editor.ITextModel, position: MonacoType.Position) {
         if (!enabledModels.has(model.uri.toString())) return { suggestions: [] };
         const line = model.getLineContent(position.lineNumber);
-        const m = line.slice(0, position.column - 1).match(/\{\{(\w*)$/);
+        const m = line.slice(0, position.column - 1).match(OPEN_VAR_RE);
         if (!m) return { suggestions: [] };
         const after = line.slice(position.column - 1);
-        const tail = after.match(/^\w*/)![0];
+        const tail = after.match(NAME_TAIL_RE)![0];
         // Replace the rest of a partial name and an existing `}}` (Monaco may
         // have auto-closed the braces) so the result is exactly `{{name}}`.
         const closed = after.startsWith('}}', tail.length);

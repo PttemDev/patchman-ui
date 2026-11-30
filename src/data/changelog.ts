@@ -7,6 +7,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.79.1',
+    date: '2026-11-30',
+    title: 'Fix: macOS updates on another disk + variables with a dash',
+    changes: [
+      'macOS: an app on another disk or volume (an external drive, a second APFS volume) now updates in place. Before, the update failed with "Cross-device link (os error 18)".',
+      'macOS: Settings → Updates tells you before downloading when the app can\'t update itself: opened straight from the disk image (install it first), or run from a quarantined copy (move it to Applications and reopen). It shows where the running app is.',
+      'Environment variables with a dash in their name, like {{merchant-service}}, are now filled in when you send, highlighted, offered in autocomplete and picked up by the load test.',
+    ],
+  },
+  {
     version: '1.79.0',
     date: '2026-11-27',
     title: 'OpenSearch Dashboards tenants + sortable Kubernetes tables',

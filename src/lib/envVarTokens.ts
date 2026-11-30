@@ -1,9 +1,35 @@
 import type { Environment } from '@/types';
 
 // Env-variable token helpers for the editor UI (highlight, hover, autocomplete).
-// The grammar MUST match send-time substitution in requestStore
-// (`/\{\{(\w+)\}\}/g`): a name with `-` or `.` would be suggested/highlighted
-// but never substituted.
+// Every place that reads `{{name}}` (send-time substitution, the missing-variable
+// check, highlight, autocomplete, load-test tokens) uses the grammar below, so a
+// name is either suggested, highlighted AND substituted, or none of them.
+//
+// A name is letters, digits, `_` and `-` (`{{merchant-service}}`). `.` is left
+// out on purpose: the pre-send check stops a request that references an unknown
+// variable, and bodies often carry template text such as `{{user.name}}`.
+
+/** Characters a variable name may contain. */
+const NAME_CHARS = String.raw`[\w-]`;
+
+/** A whole variable name. */
+export const VAR_NAME_RE = new RegExp(`^${NAME_CHARS}+$`);
+
+/** Every complete `{{name}}`; group 1 is the name. Global: make one per use. */
+export function varRefRegex(): RegExp {
+  return new RegExp(String.raw`\{\{(${NAME_CHARS}+)\}\}`, 'g');
+}
+
+/** The `{{partial` that ends `before`; group 1 is the name typed so far. */
+export const OPEN_VAR_RE = new RegExp(String.raw`\{\{(${NAME_CHARS}*)$`);
+
+/** The rest of a name that starts `after`. */
+export const NAME_TAIL_RE = new RegExp(`^${NAME_CHARS}*`);
+
+/** Replace every `{{name}}` whose value `lookup` knows; others stay as they are. */
+export function replaceVarRefs(text: string, lookup: (name: string) => string | undefined): string {
+  return text.replace(varRefRegex(), (match, name: string) => lookup(name) ?? match);
+}
 
 export type EnvVar = Environment['variables'][number];
 
@@ -17,7 +43,7 @@ export interface VarToken {
 export function findVarTokens(text: string): VarToken[] {
   const out: VarToken[] = [];
   if (!text || !text.includes('{{')) return out;
-  const re = /\{\{(\w+)\}\}/g;
+  const re = varRefRegex();
   let m: RegExpExecArray | null;
   while ((m = re.exec(text))) out.push({ start: m.index, end: m.index + m[0].length, name: m[1] });
   return out;
@@ -37,10 +63,10 @@ export interface VarQuery {
 }
 
 export function varQueryAt(text: string, caret: number): VarQuery | null {
-  const m = text.slice(0, caret).match(/\{\{(\w*)$/);
+  const m = text.slice(0, caret).match(OPEN_VAR_RE);
   if (!m) return null;
   const start = caret - m[0].length;
-  const tail = text.slice(caret).match(/^\w*/)![0];
+  const tail = text.slice(caret).match(NAME_TAIL_RE)![0];
   let replaceEnd = caret + tail.length;
   const closed = text.startsWith('}}', replaceEnd);
   if (closed) replaceEnd += 2;
@@ -66,7 +92,7 @@ export function varStatus(env: Environment | null, name: string): { status: VarS
 export function suggestVars(env: Environment | null, query: string): EnvVar[] {
   if (!env) return [];
   const q = query.toLowerCase();
-  const usable = env.variables.filter((v) => v.enabled && /^\w+$/.test(v.key));
+  const usable = env.variables.filter((v) => v.enabled && VAR_NAME_RE.test(v.key));
   const hits = usable.filter((v) => v.key.toLowerCase().includes(q));
   return hits.sort((a, b) => {
     const ap = a.key.toLowerCase().startsWith(q) ? 0 : 1;

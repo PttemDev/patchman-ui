@@ -213,7 +213,23 @@
     "downloaded": "{{size}} downloaded",
     "installedRelaunch": "v{{version}} installed. Relaunch to apply.",
     "relaunchNow": "Relaunch now",
-    "tryAgain": "Try again"
+    "tryAgain": "Try again",
+    "moveApp": {
+      "diskImage": {
+        "title": "Install PatchMan before updating to {{version}}.",
+        "body": "PatchMan is running from its disk image (the downloaded .dmg), and an app inside a disk image can't be updated. Drag PatchMan.app into Applications, eject the disk image, then open PatchMan from Applications and update there."
+      },
+      "translocated": {
+        "title": "Version {{version}} can't be installed from where PatchMan is running.",
+        "body": "macOS runs PatchMan from a temporary, read-only copy because it wasn't moved to Applications in Finder. Quit PatchMan, drag PatchMan.app into Applications in Finder, open it from there and check again."
+      },
+      "otherVolume": {
+        "title": "Version {{version}} can't be installed next to PatchMan.",
+        "body": "PatchMan is on another disk and its folder can't take the update. Move PatchMan.app to Applications (or to a folder you can write to), open it from there and check again."
+      },
+      "runningFrom": "Running from:",
+      "openedFrom": "Opened from:"
+    }
   },
   "about": {
     "heading": "About",

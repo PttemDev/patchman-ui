@@ -213,7 +213,23 @@
     "downloaded": "{{size}} indirildi",
     "installedRelaunch": "v{{version}} kuruldu. Uygulamak için yeniden başlatın.",
     "relaunchNow": "Şimdi yeniden başlat",
-    "tryAgain": "Tekrar dene"
+    "tryAgain": "Tekrar dene",
+    "moveApp": {
+      "diskImage": {
+        "title": "{{version}} sürümüne güncellemeden önce PatchMan'i kurun.",
+        "body": "PatchMan disk görüntüsünün (indirilen .dmg) içinden çalışıyor ve disk görüntüsündeki bir uygulama güncellenemez. PatchMan.app'i Uygulamalar klasörüne sürükleyin, disk görüntüsünü çıkarın, sonra PatchMan'i Uygulamalar'dan açıp oradan güncelleyin."
+      },
+      "translocated": {
+        "title": "{{version}} sürümü PatchMan'in çalıştığı yerden kurulamıyor.",
+        "body": "PatchMan, Finder ile Uygulamalar'a taşınmadığı için macOS onu geçici ve salt okunur bir kopyadan çalıştırıyor. PatchMan'den çıkın, Finder'da PatchMan.app'i Uygulamalar'a sürükleyin, oradan açın ve yeniden kontrol edin."
+      },
+      "otherVolume": {
+        "title": "{{version}} sürümü PatchMan'in yanına kurulamıyor.",
+        "body": "PatchMan başka bir diskte ve bulunduğu klasör güncellemeyi alamıyor. PatchMan.app'i Uygulamalar'a (ya da yazabildiğiniz bir klasöre) taşıyın, oradan açın ve yeniden kontrol edin."
+      },
+      "runningFrom": "Çalıştığı yer:",
+      "openedFrom": "Açıldığı yer:"
+    }
   },
   "about": {
     "heading": "Hakkında",

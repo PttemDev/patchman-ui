@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { useTranslation, Trans } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { getRemoteBaseUrl } from '@/stores/remoteStore';
+import { varRefRegex } from '@/lib/envVarTokens';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -359,7 +360,7 @@ function parseFeedFile(t: TFunction, name: string, text: string): { columns: str
 // Scan a target (URL + header keys/values + body) for {{token}} occurrences,
 // deduped, preserving first-seen order. Falls back to a generic set.
 function scanTargetTokens(target: LoadTestConfig['target']): string[] {
-  const re = /\{\{(\w+)\}\}/g;
+  const re = varRefRegex();
   const seen = new Set<string>();
   const push = (s: string) => {
     if (!s) return;

@@ -213,7 +213,23 @@
     "downloaded": "已下载 {{size}}",
     "installedRelaunch": "v{{version}} 已安装。重新启动以应用。",
     "relaunchNow": "立即重新启动",
-    "tryAgain": "重试"
+    "tryAgain": "重试",
+    "moveApp": {
+      "diskImage": {
+        "title": "请先安装 PatchMan，再更新到 {{version}}。",
+        "body": "PatchMan 正从其磁盘映像（下载的 .dmg）中运行，磁盘映像中的应用无法更新。请将 PatchMan.app 拖到“应用程序”，推出磁盘映像，然后从“应用程序”打开 PatchMan 并在那里更新。"
+      },
+      "translocated": {
+        "title": "无法在 PatchMan 当前的运行位置安装版本 {{version}}。",
+        "body": "由于 PatchMan 没有通过访达移到“应用程序”，macOS 正从一个临时的只读副本运行它。请退出 PatchMan，在访达中将 PatchMan.app 拖到“应用程序”，从那里打开后再检查一次。"
+      },
+      "otherVolume": {
+        "title": "无法在 PatchMan 所在位置安装版本 {{version}}。",
+        "body": "PatchMan 位于另一个磁盘上，其所在文件夹无法接收更新。请将 PatchMan.app 移到“应用程序”（或你可写入的文件夹），从那里打开后再检查一次。"
+      },
+      "runningFrom": "运行位置：",
+      "openedFrom": "打开位置："
+    }
   },
   "about": {
     "heading": "关于",

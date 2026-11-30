@@ -2801,11 +2801,12 @@ dependencies = [
 
 [[package]]
 name = "patchman-desktop"
-version = "1.79.0"
+version = "1.79.1"
 dependencies = [
  "block2",
  "core-foundation",
  "getrandom 0.2.17",
+ "libc",
  "log",
  "objc2",
  "objc2-foundation",
@@ -2823,6 +2824,7 @@ dependencies = [
  "tauri-plugin-shell",
  "tauri-plugin-single-instance",
  "tauri-plugin-updater",
+ "tempfile",
 ]
 
 [[package]]

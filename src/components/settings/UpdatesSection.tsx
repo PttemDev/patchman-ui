@@ -7,10 +7,10 @@
 
 import { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
-import { CheckCircle2, Download, Loader2, RefreshCw, AlertCircle } from 'lucide-react';
+import { CheckCircle2, Download, Loader2, RefreshCw, AlertCircle, FolderInput } from 'lucide-react';
 import { isDesktop } from '@/lib/platform';
 import { getAppVersion } from '@/lib/version';
-import { checkForUpdate, relaunchApp, type UpdateInfo } from '@/lib/updater';
+import { checkForUpdate, getInstallLocation, isCrossVolumeError, relaunchApp, type InstallBlocker, type UpdateInfo } from '@/lib/updater';
 import { Button } from '@/components/ui/button';
 
 type Status =
@@ -20,6 +20,7 @@ type Status =
   | { kind: 'available'; info: UpdateInfo; download: () => Promise<void> }
   | { kind: 'downloading'; info: UpdateInfo; downloaded: number; total?: number }
   | { kind: 'ready'; info: UpdateInfo }
+  | { kind: 'move-app'; info: UpdateInfo; blocker: InstallBlocker; path?: string; originalPath?: string | null }
   | { kind: 'error'; message: string };
 
 export function UpdatesSection() {
@@ -52,6 +53,19 @@ export function UpdatesSection() {
         kind: 'available',
         info: handle.info,
         download: async () => {
+          // Check first: an app that can't be replaced in place would only
+          // fail after the whole download.
+          const loc = await getInstallLocation();
+          if (loc && !loc.updatable) {
+            setStatus({
+              kind: 'move-app',
+              info: handle.info,
+              blocker: loc.blocker ?? 'translocated',
+              path: loc.path,
+              originalPath: loc.originalPath,
+            });
+            return;
+          }
           setStatus({ kind: 'downloading', info: handle.info, downloaded: 0 });
           try {
             await handle.downloadAndInstall((downloaded, total) => {
@@ -59,7 +73,15 @@ export function UpdatesSection() {
             });
             setStatus({ kind: 'ready', info: handle.info });
           } catch (err) {
-            setStatus({ kind: 'error', message: (err as Error)?.message ?? String(err) });
+            const message = (err as Error)?.message ?? String(err);
+            // Suggest moving the app only when the location check couldn't
+            // run (older shell). If it found nothing wrong, the advice would
+            // be misleading: show the raw error and where the app runs from.
+            if (isCrossVolumeError(message) && !loc) {
+              setStatus({ kind: 'move-app', info: handle.info, blocker: 'translocated' });
+              return;
+            }
+            setStatus({ kind: 'error', message: loc ? `${message} (${loc.path})` : message });
           }
         },
       });
@@ -172,6 +194,31 @@ export function UpdatesSection() {
             <Button onClick={() => relaunchApp()} className="gap-2">
               <RefreshCw className="h-4 w-4" />
               {t('updates.relaunchNow')}
+            </Button>
+          </div>
+        )}
+
+        {status.kind === 'move-app' && (
+          <div className="space-y-3">
+            <div className="flex items-start gap-2 text-sm">
+              <FolderInput className="h-4 w-4 text-amber-600 mt-0.5 shrink-0" />
+              <div className="space-y-1 min-w-0">
+                <div className="font-medium">{t(`updates.moveApp.${status.blocker}.title`, { version: status.info.version })}</div>
+                <p className="text-muted-foreground">{t(`updates.moveApp.${status.blocker}.body`)}</p>
+                {status.originalPath ? (
+                  <p className="text-xs text-muted-foreground break-all">
+                    {t('updates.moveApp.openedFrom')} <span className="font-mono">{status.originalPath}</span>
+                  </p>
+                ) : status.path ? (
+                  <p className="text-xs text-muted-foreground break-all">
+                    {t('updates.moveApp.runningFrom')} <span className="font-mono">{status.path}</span>
+                  </p>
+                ) : null}
+              </div>
+            </div>
+            <Button variant="outline" size="sm" onClick={handleCheck} className="gap-2">
+              <RefreshCw className="h-4 w-4" />
+              {t('updates.checkAgain')}
             </Button>
           </div>
         )}

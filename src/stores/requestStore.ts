@@ -3,6 +3,7 @@ import { persist, createJSONStorage, type StateStorage } from 'zustand/middlewar
 import { indexedDBStorage } from '@/lib/indexeddb-storage';
 import type { Tab, KeyValue, ResponseData, FormField } from '@/types';
 import { proxyAPI, scriptAPI } from '@/services/api';
+import { replaceVarRefs, varRefRegex } from '@/lib/envVarTokens';
 import { useEnvironmentStore } from '@/stores/environmentStore';
 import { useHistoryStore } from '@/stores/historyStore';
 import { useProxyConfigStore } from '@/stores/proxyConfigStore';
@@ -536,10 +537,9 @@ export const useRequestStore = create<RequestState>()(
           // signature / timestamp it computes reaches headers, URL and params.
           const scriptVars: Record<string, string> = {};
           function replaceEnvVars(text: string): string {
-            return text.replace(/\{\{(\w+)\}\}/g, (match, varName) => {
+            return replaceVarRefs(text, (varName) => {
               if (Object.prototype.hasOwnProperty.call(scriptVars, varName)) return scriptVars[varName];
-              const envVar = activeEnv?.variables.find(v => v.key === varName && v.enabled);
-              return envVar ? envVar.value : match;
+              return activeEnv?.variables.find(v => v.key === varName && v.enabled)?.value;
             });
           }
 
@@ -639,7 +639,7 @@ export const useRequestStore = create<RequestState>()(
           const referencedVars = new Set<string>();
           const collect = (text: string | undefined) => {
             if (!text) return;
-            const matches = text.matchAll(/\{\{(\w+)\}\}/g);
+            const matches = text.matchAll(varRefRegex());
             for (const m of matches) referencedVars.add(m[1]);
           };
           collect(tab.url);

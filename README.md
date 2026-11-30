@@ -473,7 +473,7 @@ Re-checked for 1.74.1 (November 2026): `npm run build` and `npm run check:i18n` 
 
 Re-checked for 1.78.5 (November 2026): `npm run build`, `npm run check:i18n`, `cargo check` and `cargo test` (desktop shell) pass; the changes since 1.74.1 (1.75.0 to 1.78.5) were scanned for secrets, internal hostnames and personal names. The public GitLab webhook checks its secret token in constant time. Pre-approved agent tools are limited to the six CR + QA tools.
 
-Re-checked for 1.79.0 (November 2026): `npm run build` and `npm run check:i18n` pass; the changes since 1.78.5 were scanned for secrets, internal hostnames and personal names.
+Re-checked for 1.79.1 (November 2026): `npm run build` and `npm run check:i18n` pass; the changes since 1.79.0 were scanned for secrets, internal hostnames and personal names.
 
 Dependency notes: `xlsx` is installed from the SheetJS CDN (`0.20.3`) because newer releases are not published to npm, and `package.json` uses `overrides` to pin patched versions of `lodash-es`, `dompurify` and `nanoid`.
 

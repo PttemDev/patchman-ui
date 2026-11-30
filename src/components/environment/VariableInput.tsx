@@ -15,6 +15,7 @@ import {
   suggestVars,
   varQueryAt,
   varStatus,
+  VAR_NAME_RE,
   type VarQuery,
   type VarStatus,
 } from '@/lib/envVarTokens';
@@ -230,7 +231,7 @@ function VarField({ multiline, wrapperClassName, bare, className, fieldRef, ...p
     const have = new Set(envItems.map((i) => i.key));
     const q = suggest.q.query.toLowerCase();
     const runtime = Array.from(new Set(runtimeNames))
-      .filter((n) => !have.has(n) && /^\w+$/.test(n) && n.toLowerCase().includes(q))
+      .filter((n) => !have.has(n) && VAR_NAME_RE.test(n) && n.toLowerCase().includes(q))
       .sort((a, b) => {
         const ap = a.toLowerCase().startsWith(q) ? 0 : 1;
         const bp = b.toLowerCase().startsWith(q) ? 0 : 1;
