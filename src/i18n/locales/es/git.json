@@ -835,7 +835,8 @@
       "merge": "Commit de fusión",
       "squash": "Squash",
       "rebase": "Rebase"
-    }
+    },
+    "tabQuality": "Calidad"
   },
   "tree": {
     "title": "Proyecto",

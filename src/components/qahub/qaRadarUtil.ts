@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import {
   AlertOctagon, Bot, Clock, ListChecks, FileStack, FlaskConical, GitMerge, TicketX, Unlink, type LucideIcon,
 } from 'lucide-react';
-import type { QAInboxItem, QARadarMR, QASignalKind } from '@/types';
+import type { QABall, QAInboxItem, QARadarMR, QASignalKind } from '@/types';
 
 // Signal look: icon + tone. Tones map to Tailwind classes with dark variants.
 export const SIGNAL_META: Record<QASignalKind, { icon: LucideIcon; tone: string }> = {
@@ -32,15 +32,17 @@ export function hoursSince(iso: string | undefined, now = Date.now()): number | 
   return Number.isNaN(t) ? null : Math.max(0, (now - t) / 3_600_000);
 }
 
-/** Board column of an open MR. */
-export type BoardColumn = 'draft' | 'review' | 'stuck' | 'ready';
+/** Board column of an open MR: whose turn it is ("Top kimde?", computed by
+ * the server). An older server without readiness: a rough stand-in. */
+export type BoardColumn = QABall;
 
 export function boardColumn(m: QARadarMR): BoardColumn {
-  if (m.signals.some((s) => s.kind === 'stuck')) return 'stuck';
+  if (m.readiness) return m.readiness.ball;
   if (m.draft) return 'draft';
+  if (m.signals.some((s) => s.kind === 'stuck')) return 'author';
   const approved = m.approvalsLeft === 0 || (m.approvalsLeft == null && (m.approvalsGiven ?? 0) > 0);
   if (approved && m.pipeline !== 'failed' && m.pipeline !== 'running' && m.pipeline !== 'pending') return 'ready';
-  return 'review';
+  return 'reviewer';
 }
 
 /** Snooze key: an MR item ends its snooze on a new head commit. */

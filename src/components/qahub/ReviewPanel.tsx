@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Bot, Check, Loader2, Pencil, RefreshCw, Send, Trash2, X } from 'lucide-react';
+import { Bot, Check, CornerDownRight, History, Loader2, Pencil, RefreshCw, Send, Trash2, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
@@ -9,7 +9,7 @@ import { confirmDialog } from '@/components/ui/confirm';
 import { cn } from '@/lib/utils';
 import { qaAPI } from '@/services/api';
 import type { QAFindingSeverity, QAMRRef, QAReview, QAReviewFinding } from '@/types';
-import { REVIEW_TOOLS, reviewPrompt } from './agentLaunch';
+import { ROUND_TOOLS, roundPrompt } from './agentLaunch';
 import { AgentRunCard } from './AgentRun';
 import { VerifyPanel } from './VerifyPanel';
 import { mrLabel, useAge } from './qaRadarUtil';
@@ -51,6 +51,11 @@ function FindingCard({ f, editable, onDecide }: {
         )}
         <span className="text-[10px] uppercase tracking-wide text-muted-foreground">{t(`review.status.${f.status}`)}</span>
       </div>
+      {f.carriedFrom && (
+        <div className="mt-1 inline-flex items-center gap-1 rounded border border-amber-500/40 bg-amber-500/10 px-1.5 py-0.5 text-[10px] text-amber-800 dark:text-amber-300" title={t('rounds.carriedHint')}>
+          <CornerDownRight className="h-3 w-3" />{t('rounds.carried')}
+        </div>
+      )}
       {f.file && <div className="mt-1 font-mono text-[11px] text-muted-foreground">{f.file}{f.line ? `:${f.line}` : ''}{f.status === 'posted' && f.inline === false ? ` · ${t('review.postedGeneral')}` : ''}</div>}
       {editing ? (
         <Textarea rows={5} value={body} onChange={(e) => setBody(e.target.value)} className="mt-2 text-xs" aria-label={t('review.findingBody')} />
@@ -79,10 +84,16 @@ function FindingCard({ f, editable, onDecide }: {
   );
 }
 
-// The MR's AI review at its current head (CR_QA_RFC P1): findings to
-// approve / reject / edit, then post the approved ones to GitLab / GitHub
-// with your own credentials. Without a review: launch your agent.
-export function ReviewPanel({ mr }: { mr: QAMRRef }) {
+// "Bulgular" of the MR page (QA_MR_LOOP_RFC Q1.b): this round's check —
+// verdicts on earlier findings (VerifyPanel) and the round's new / carried
+// findings to decide and post with your own credentials. Without a check at
+// the current commit: one card runs your agent on the round.
+export type QAAutoRun = { kind: 'round' | 'review' | 'verify'; token: string };
+
+export function ReviewPanel({ mr, autoRun }: { mr: QAMRRef; autoRun?: QAAutoRun }) {
+  // "review" (a queue item from before rounds) starts a round too.
+  const autoRound = autoRun && autoRun.kind !== 'verify' ? autoRun.token : undefined;
+  const autoVerify = autoRun?.kind === 'verify' ? autoRun.token : undefined;
   const { t } = useTranslation('qa');
   const { toast } = useToast();
   const age = useAge();
@@ -145,12 +156,42 @@ export function ReviewPanel({ mr }: { mr: QAMRRef }) {
 
   if (reviews === null) return <div className="flex items-center gap-2 p-6 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />{t('review.loading')}</div>;
 
-  const prompt = reviewPrompt(mr.linkId, mr.iid, mrLabel(mr));
   const atHead = current && current.headSha === mr.headSha;
+  // Earlier rounds, read-only (newest first).
+  const older = (reviews ?? []).filter((r) => r.status !== 'discarded' && r.status !== 'claimed' && r.headSha !== mr.headSha);
+  const history = older.length > 0 && (
+    <details className="rounded-lg border bg-muted/10 p-3 text-xs">
+      <summary className="flex cursor-pointer items-center gap-1.5 font-medium"><History className="h-3.5 w-3.5" />{t('rounds.earlier', { count: older.length })}</summary>
+      <div className="mt-2 space-y-2">
+        {older.map((r) => (
+          <div key={r.id} className="rounded border bg-background/60 p-2">
+            <div className="flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
+              <span className="font-mono">{r.headSha.slice(0, 8)}</span>
+              <span>{r.kind === 'round' ? t('rounds.kindRound') : t('rounds.kindReview')}</span>
+              <span>{t(`review.reviewStatus.${r.status}`)}</span>
+              <span>{age(r.updatedAt)}</span>
+            </div>
+            {r.summary && <p className="mt-1 whitespace-pre-wrap text-foreground/80">{r.summary}</p>}
+            <ul className="mt-1 space-y-0.5">
+              {r.findings.map((f) => (
+                <li key={f.id} className="flex flex-wrap items-center gap-1.5">
+                  <span className={cn('rounded border px-1 text-[10px] uppercase', SEV_TONE[f.severity])}>{t(`review.severity.${f.severity}`)}</span>
+                  <span className="min-w-0 flex-1 truncate">{f.title}</span>
+                  <span className="text-[10px] text-muted-foreground">{f.carriedTo ? t('rounds.carriedOn') : f.verdict ? t(`verify.verdict.${f.verdict}`) : t(`review.status.${f.status}`)}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </details>
+  );
+  // A full review (made before rounds) at head: fix checks still run the old way.
+  const legacyAtHead = !!(atHead && current && current.kind !== 'round' && current.status !== 'claimed');
   if (!current || !atHead || current.status === 'claimed') {
     return (
       <div className="space-y-4 p-5">
-        <VerifyPanel mr={mr} reviews={reviews} onChanged={() => void load()} />
+        <VerifyPanel mr={mr} reviews={reviews} onChanged={() => void load()} showAgent={false} />
         {current && current.status === 'claimed' && atHead && (
           <div className="flex items-center gap-2 rounded-md border border-sky-500/30 bg-sky-500/5 px-3 py-2 text-xs"><Loader2 className="h-3.5 w-3.5 animate-spin text-sky-500" />{t('review.inProgress', { when: age(current.updatedAt) })}</div>
         )}
@@ -158,18 +199,21 @@ export function ReviewPanel({ mr }: { mr: QAMRRef }) {
           <div className="rounded-md border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-xs text-muted-foreground">{t('review.olderOnly')}</div>
         )}
         <AgentRunCard
-          runKey={`review:${mr.linkId}:${mr.iid}`}
-          prompt={prompt}
-          tools={REVIEW_TOOLS}
-          title={t('review.withAgent')}
-          hint={t('review.withAgentHint')}
+          runKey={`round:${mr.linkId}:${mr.iid}`}
+          prompt={roundPrompt(mr.linkId, mr.iid, mrLabel(mr))}
+          tools={ROUND_TOOLS}
+          noteable
+          title={t('rounds.withAgent')}
+          hint={t('rounds.withAgentHint')}
           doneCheck={async () => {
             const res = await qaAPI.reviews({ linkId: mr.linkId, iid: mr.iid });
             return res.data.some((r) => r.headSha === mr.headSha && (r.status === 'draft' || r.status === 'stale' || r.status === 'posted'));
           }}
           onDone={() => void load()}
+          autoStart={autoRound ?? autoVerify}
         />
         <Button size="sm" variant="ghost" className="h-7 gap-1 text-xs" onClick={() => void load()}><RefreshCw className="h-3 w-3" />{t('radar.refresh')}</Button>
+        {history}
       </div>
     );
   }
@@ -179,10 +223,10 @@ export function ReviewPanel({ mr }: { mr: QAMRRef }) {
   const approved = current.findings.filter((f) => f.status === 'approved').length;
   return (
     <div className="space-y-4 p-5">
-      <VerifyPanel mr={mr} reviews={reviews} onChanged={() => void load()} />
+      <VerifyPanel mr={mr} reviews={reviews} onChanged={() => void load()} autoStart={autoVerify} showAgent={legacyAtHead} />
       <div className="flex flex-wrap items-center gap-2">
         <Bot className="h-4 w-4 text-primary" />
-        <span className="text-sm font-semibold">{t('review.title')}</span>
+        <span className="text-sm font-semibold">{current.kind === 'round' ? t('rounds.thisRound') : t('review.title')}</span>
         <span className={cn('rounded-full px-2 py-0.5 text-[10px] font-medium uppercase', current.status === 'stale' ? 'bg-amber-500/15 text-amber-700 dark:text-amber-400' : current.status === 'posted' ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400' : 'bg-muted text-muted-foreground')}>{t(`review.reviewStatus.${current.status}`)}</span>
         <span className="text-[11px] text-muted-foreground">{[current.agent, current.model].filter(Boolean).join(' · ')} · {age(current.updatedAt)}</span>
         <span className="ml-auto flex items-center gap-2">
@@ -203,6 +247,7 @@ export function ReviewPanel({ mr }: { mr: QAMRRef }) {
         {visible.map((f) => <FindingCard key={f.id} f={f} editable={current.status !== 'stale'} onDecide={decide} />)}
       </div>
       <p className="text-[11px] text-muted-foreground">{t('review.approverNote')}</p>
+      {history}
     </div>
   );
 }

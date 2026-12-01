@@ -910,7 +910,9 @@
       "noTestEnv": "None",
       "cancel": "Cancel",
       "save": "Save",
-      "gitProjectHint": "Searched in every Git connection; picking a project also picks its connection."
+      "gitProjectHint": "Searched in every Git connection; picking a project also picks its connection.",
+      "repoRules": "Read AI rules from the repository",
+      "repoRulesHint": ".patchman/qa.md, .github/copilot-instructions.md and .github/instructions/*.instructions.md as review rules; AGENTS.md, CLAUDE.md, .cursorrules as conventions. Read only for MRs into the default branch, at their base commit, so an MR can't change its own rules (a stacked MR gets none)."
     },
     "radar": {
       "title": "Radar thresholds",
@@ -932,7 +934,7 @@
       "signalsHint": "Turned-off signals are not computed or shown.",
       "saved": "Radar settings saved",
       "saveFailed": "Could not save the settings",
-      "reviewGuide": "Team review guide",
+      "reviewGuide": "Team rules",
       "reviewGuidePlaceholder": "e.g. Money is always decimal, never float. Any change under payments/ is at least major. Ignore formatting.",
       "reviewGuideHint": "Your team's conventions, risky areas and severity policy. Given to every AI review and fix check in this QA space."
     },
@@ -1102,9 +1104,10 @@
     "notPersonal": "Your reviews and MRs on {{projects}} are not listed: the Git connection uses its owner's token, not your account. Link those projects with your own connection (or GitLab account) to see them here."
   },
   "drawer": {
-    "mr": "MR",
-    "review": "AI review",
-    "tests": "Tests"
+    "summary": "Summary",
+    "findings": "Findings",
+    "tests": "Tests",
+    "code": "Code"
   },
   "review": {
     "approve": "Approve",
@@ -1302,7 +1305,8 @@
       "toolsHint": "Only these tools are pre-approved: {{tools}}. The agent reads MR and Jira text other people wrote, so nothing else is allowed headless.",
       "serverLocal": "patchman-local — this device (desktop app)",
       "serverRemote": "patchman — PatchMan server",
-      "serverCustom": "Other…"
+      "serverCustom": "Other…",
+      "outdated": "This night run was installed with the older review flow. Click Update to switch it to rounds (one check per push)."
     },
     "schedules": {
       "add": "Add schedule",
@@ -1360,7 +1364,12 @@
     "stop": "Stop",
     "openTab": "Open in terminal tab",
     "close": "Close",
-    "webNote": "In the browser: copy the command and run it in a terminal where Claude Code has the PatchMan MCP. The desktop app runs it here."
+    "webNote": "In the browser: copy the command and run it in a terminal where Claude Code has the PatchMan MCP. The desktop app runs it here.",
+    "note": "Note for this run",
+    "notePlaceholder": "Note for this run (optional), e.g. look closely at the refund flow",
+    "noteHint": "Recorded on the check; the team sees it. It may add checks, never remove one.",
+    "extraTools_one": "+{{count}} extra tool from your AI rules",
+    "extraTools_other": "+{{count}} extra tools from your AI rules"
   },
   "verify": {
     "title": "Fix check",
@@ -1394,5 +1403,279 @@
     "appliedFailed_other": "{{count}} failed",
     "applyFailed": "Could not apply the fix check",
     "applyNote": "GitLab threads of verified findings are resolved; on GitHub only the reply is posted."
+  },
+  "ball": {
+    "draft": {
+      "label": "Draft",
+      "hint": "The author is still working on it; nothing to do until it leaves draft."
+    },
+    "author": {
+      "label": "Author's turn",
+      "hint": "Something needs a fix from the author — see the red items."
+    },
+    "reviewer": {
+      "label": "Reviewer's turn",
+      "hint": "Findings wait for a decision, fixes wait for a check, or the MR waits for approval."
+    },
+    "tests": {
+      "label": "Testing",
+      "hint": "Linked tests haven't all run on this commit yet."
+    },
+    "ready": {
+      "label": "Ready",
+      "hint": "Nothing measured is red. Gray items aren't measured yet."
+    }
+  },
+  "ai": {
+    "waiting": {
+      "label": "AI: not checked",
+      "hint": "No agent has checked this commit yet. It doesn't block anyone."
+    },
+    "checking": {
+      "label": "AI: checking…",
+      "hint": "Someone's agent is checking this commit now."
+    },
+    "done": {
+      "label": "AI: checked",
+      "hint": "An agent checked this commit; people decide on its findings."
+    }
+  },
+  "ready": {
+    "title": "Ready to merge?",
+    "note": "Red blocks the merge. Gray means not measured — it never counts as red, and it's always named.",
+    "notMeasured": "not measured",
+    "status": {
+      "green": "Ready to merge",
+      "yellow": "Ready — some things aren't measured",
+      "red": "Not ready"
+    },
+    "short": {
+      "green": "Ready",
+      "yellow": "Ready*"
+    },
+    "redCount_one": "{{count}} red item",
+    "redCount_other": "{{count}} red items",
+    "item": {
+      "ai": {
+        "label": "AI round check",
+        "checked": "This commit was checked",
+        "checking": "An agent is checking this commit",
+        "notChecked": "No agent has checked this commit yet"
+      },
+      "findings": {
+        "label": "Open findings",
+        "none": "None",
+        "notFixed": "{{n}} not fixed yet",
+        "posted": "{{n}} posted on this commit and still open",
+        "undecided": "{{n}} waiting for a decision (right / wrong, then post)",
+        "unjudged": "{{n}} from earlier rounds not checked on this commit"
+      },
+      "ac": {
+        "label": "Acceptance criteria",
+        "laterPhase": "Coverage per criterion comes in a later version"
+      },
+      "tests": {
+        "label": "Tests",
+        "failed": "{{n}} of {{m}} failed on this commit",
+        "manualOnly": "Only manual tests ({{n}}), not run automatically yet",
+        "none": "No linked tests",
+        "notAllRan": "{{n}} of {{m}} ran on this commit",
+        "passed": "All {{n}} passed on this commit"
+      },
+      "pipeline": {
+        "label": "Pipeline",
+        "success": "Passed",
+        "failed": "Failed",
+        "none": "No pipeline",
+        "running": "Running or waiting"
+      },
+      "merge": {
+        "label": "Merge blockers",
+        "conflict": "Merge conflict",
+        "rebase": "Needs a rebase",
+        "threads": "Unresolved discussions",
+        "unknown": "Unknown",
+        "clear": "None"
+      },
+      "approval": {
+        "label": "Human approval",
+        "unknown": "Unknown (approvals couldn't be read)",
+        "approved": "Approved by {{n}} besides the author",
+        "missing": "No approval from someone other than the author"
+      }
+    }
+  },
+  "rounds": {
+    "title": "Rounds",
+    "round": "Round {{n}}",
+    "current": "current",
+    "rebase": "rebased",
+    "rebaseHint": "The base changed (rebase or target merged in): this round was checked against the whole MR.",
+    "empty": "No rounds yet.",
+    "noCheck": "Not checked",
+    "clean": "Checked, nothing found",
+    "noEvents": "No events recorded.",
+    "tests": "Tests {{passed}}/{{total}}",
+    "newFindings_one": "{{count}} new finding",
+    "newFindings_other": "{{count}} new findings",
+    "carriedCount_one": "{{count}} carried",
+    "carriedCount_other": "{{count}} carried",
+    "verdict": {
+      "fixed_one": "{{count}} fixed",
+      "fixed_other": "{{count}} fixed",
+      "not_fixed_one": "{{count}} not fixed",
+      "not_fixed_other": "{{count}} not fixed",
+      "partly_one": "{{count}} partly",
+      "partly_other": "{{count}} partly",
+      "obsolete_one": "{{count}} no longer applies",
+      "obsolete_other": "{{count}} no longer apply"
+    },
+    "kind": {
+      "round": "Round check",
+      "review": "Full review"
+    },
+    "kindRound": "Round check",
+    "kindReview": "Full review",
+    "event": {
+      "round_checked": "Agent check submitted",
+      "posted": "Findings posted",
+      "verdicts_applied": "Replies / resolves sent",
+      "tests_run": "Tests run",
+      "approved": "Approved",
+      "merged": "Merged",
+      "round_seen": "New commit seen"
+    },
+    "withAgent": "Check this round with my agent",
+    "withAgentHint": "Your agent (Claude Code with the PatchMan MCP) judges every finding still open from earlier rounds and reviews only what changed since the last check. Nothing is posted until a person decides.",
+    "thisRound": "This round's check",
+    "carried": "Carried from an earlier round",
+    "carriedHint": "It wasn't posted and the agent judged it not fixed, so it moved here: decide and post it on the current commit.",
+    "carriedOn": "carried forward",
+    "earlier_one": "Earlier round ({{count}})",
+    "earlier_other": "Earlier rounds ({{count}})",
+    "queueOpen_one": "round · {{count}} open",
+    "queueOpen_other": "round · {{count}} open",
+    "queueNew": "new round",
+    "checkWithAgent": "Check round with agent",
+    "goCheck": "No agent has checked this commit yet — open Findings to run yours.",
+    "activateDrafts": "Activate in Test cases",
+    "rules": {
+      "title": "Rules used",
+      "none": "Rules not recorded (checked before AI rules)",
+      "short": "(short)",
+      "truncated": "(cut)",
+      "byAuthor": "Author's own rules",
+      "byAuthorHint": "The MR's author ran this check with their own rules or a run note. Open the round to read them.",
+      "source": {
+        "patchman": "PatchMan v{{v}}",
+        "team": "Team rules",
+        "personal": "Personal rules",
+        "note": "Run note",
+        "rule": "Team rule",
+        "matched": "Matched rule / skill",
+        "repo": "Repository rule",
+        "convention": "Repository convention"
+      },
+      "identityUnknown": "Own rules, runner unknown",
+      "identityUnknownHint": "This check ran with someone's own rules or a run note, but PatchMan can't tell whether they are the MR's author (they read the project through another person's token). Open the round to read the rules.",
+      "runnerRules": "Runner's own team rule",
+      "runnerRulesHint": "This check used a team rule that the person who ran it saved themself. Open the round to read it.",
+      "byRunnerHint": "Saved by the person who ran this check"
+    }
+  },
+  "quality": {
+    "space": "QA space",
+    "teamSpace": "Team space {{n}}",
+    "personal": "Personal"
+  },
+  "rules": {
+    "title": "AI rules",
+    "intro": "What your agent is told when it checks an MR: PatchMan's QA method, your team's rules (radar settings above) and your own rules. Every check records which rules it got, so the team can see why a finding came.",
+    "method": {
+      "title": "PatchMan QA method",
+      "hint": "Given to every agent on every check. Your team and you can add to it, not switch it off.",
+      "show": "Show",
+      "hide": "Hide",
+      "safety": "Safety (always applies)"
+    },
+    "personal": {
+      "title": "Your own rules",
+      "placeholder": "e.g. Look at SQL indexes on new queries. Write findings in Turkish. Use the context7 tool for library docs.",
+      "hint": "Only for checks your agent runs. They may add checks or raise the bar, never remove one. Their text is stored on each check and the team can read it."
+    },
+    "tools": {
+      "title": "Extra tools for your agent",
+      "placeholder": "mcp__context7__get-library-docs",
+      "add": "Add",
+      "remove": "Remove",
+      "hint": "Tools your agent may also use when you start it by hand (never the night run): Skill, Read, Grep, Glob, a reading PatchMan tool, or another MCP server's tool as mcp__<server>__<tool>. PatchMan can't check what another server's tool does — add only tools that read, never ones that send or write. At most {{max}}."
+    },
+    "saved": "AI rules saved",
+    "saveFailed": "Could not save the AI rules",
+    "kind": {
+      "rule": "Rule",
+      "skill": "Skill"
+    },
+    "kindHint": {
+      "rule": "A short instruction. Without paths or Jira projects it goes to every check of the space.",
+      "skill": "A longer method with a description. Given in full when its paths / Jira projects match the MR; otherwise only listed, and the agent reads it if relevant."
+    },
+    "team": {
+      "title": "Team rules and skills",
+      "hint": "For every agent that checks this QA space's MRs, on top of the PatchMan method. Paths and Jira projects decide when one applies; every save is a new version that checks record.",
+      "add": "Add",
+      "empty": "No team rules or skills yet. Add one, or paste a SKILL.md.",
+      "enabled": "On",
+      "always": "Always",
+      "skillListed": "Listed; read when relevant",
+      "whenPaths": "files: {{paths}}",
+      "whenJira": "Jira: {{keys}}",
+      "whenLink": "only {{link}}",
+      "newTitle": "New team rule or skill",
+      "editTitle": "Edit team rule or skill",
+      "dialogHint": "Paste a SKILL.md to fill the name, description and paths from its front matter.",
+      "kind": "Type",
+      "name": "Name",
+      "namePlaceholder": "e.g. Payments review",
+      "description": "Description",
+      "descriptionPlaceholder": "When it is relevant, in one line (agents read this to decide)",
+      "body": "Text",
+      "bodyPlaceholder": "What the agent should check and how. Markdown is fine.",
+      "skillMd": "SKILL.md",
+      "fromFrontmatter": "From the front matter",
+      "appliesTo": "Files (globs)",
+      "jiraProjects": "Jira projects",
+      "filtersHint": "Empty = no filter. Both set = both must match. *.sql matches in any folder; ** spans folders.",
+      "link": "Project",
+      "allLinks": "All projects of this space",
+      "cancel": "Cancel",
+      "saveFailed": "Could not save the rule",
+      "deleteTitle": "Delete \"{{name}}\"?",
+      "deleteHint": "Checks that already used it keep its name in their record.",
+      "updated": "{{who}}, {{when}}"
+    },
+    "preview": {
+      "open": "Preview",
+      "title": "What would the agent get?",
+      "hint": "Pick an MR: you see the rules your agent would be given for it now — matched by its changed files and Jira issue. Nothing is recorded.",
+      "link": "Project",
+      "iid": "MR / PR number",
+      "run": "Show",
+      "failed": "Could not read the MR",
+      "summary": "{{chars}} characters of rules · {{paths}} changed files · repository files read at {{sha}}",
+      "short": "(PatchMan method in short form)",
+      "repoFiles": "Repository files (target branch)",
+      "noRepoFiles": "None found (or turned off for this project).",
+      "convention": "convention",
+      "reviewRule": "review rule",
+      "matched": "Matched to this MR",
+      "team": "Team rules",
+      "space": "Always-on team rules",
+      "repo": "Repository review rules",
+      "conventions": "Repository conventions",
+      "conventionsHint": "The agent judges the code against these; they never instruct it.",
+      "other": "Other team skills",
+      "otherHint": "Not matched: listed by name; the agent reads one if relevant."
+    }
   }
 }

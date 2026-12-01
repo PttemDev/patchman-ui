@@ -175,7 +175,7 @@ export function InboxSection({ onNavigate }: { onNavigate?: (s: QASection) => vo
       )}
       {inbox.items.some((it) => it.mr) && <p className="text-[11px] text-muted-foreground">{t('inbox.snoozeNote')}</p>}
 
-      {open && <MRDrawer mr={open} initialTab={openReview ? 'review' : undefined} onClose={() => setOpen(null)} onChanged={() => void fetch(true)} />}
+      {open && <MRDrawer mr={open} initialTab={openReview ? 'findings' : undefined} onClose={() => setOpen(null)} onChanged={() => void fetch(true)} />}
     </div>
   );
 }

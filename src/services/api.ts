@@ -32,9 +32,13 @@ import type {
   QARadarResult,
   QAInboxResult,
   QASettings,
+  QAMyRules,
+  QARule,
+  QAEffectiveRules,
   QAReview,
   QAVerification,
   QAQueueItem,
+  QATimeline,
   QAMRTests,
   QAScheduledRun,
   QAChannel,
@@ -609,10 +613,22 @@ export const qaAPI = {
   inbox: (refresh = false) => api.get<QAInboxResult>('/qa/inbox', { params: refresh ? { refresh: 1 } : {} }),
   settings: () => api.get<QASettings>('/qa/settings'),
   saveSettings: (data: Partial<QASettings> & { clearDigest?: boolean }) => api.put<QASettings>('/qa/settings', data),
+  myRules: () => api.get<QAMyRules>('/qa/my-rules'),
+  saveMyRules: (data: { body?: string; extraTools?: string[] }) => api.put<QAMyRules>('/qa/my-rules', data),
+  rules: () => api.get<QARule[]>('/qa/rules').then((res) => { res.data = res.data ?? []; return res; }),
+  createRule: (data: Partial<QARule>) => api.post<QARule>('/qa/rules', data),
+  updateRule: (id: string, data: Partial<QARule>) => api.put<QARule>(`/qa/rules/${id}`, data),
+  deleteRule: (id: string) => api.delete(`/qa/rules/${id}`),
+  effectiveRules: (linkId: string, iid: number) => api.get<QAEffectiveRules>('/qa/rules/effective', { params: { linkId, iid } }),
   /** ref is the item ref, plus "@<headSha>" for an MR so a new commit ends the snooze. */
   snooze: (itemRef: string, hours: number) => api.post('/qa/inbox/snooze', { itemRef, hours }),
   unsnooze: (itemRef: string) => api.delete('/qa/inbox/snooze', { params: { itemRef } }),
-  reviewQueue: () => api.get<{ items: QAQueueItem[]; generatedAt: string }>('/qa/review-queue'),
+  reviewQueue: () => api.get<{ items: QAQueueItem[]; generatedAt: string }>('/qa/review-queue', { params: { rounds: 1 } }),
+  /** One MR with "Hazır mı?" / "Top kimde?" and its rounds (QA_MR_LOOP_RFC Q1.b). */
+  mrTimeline: (linkId: string, iid: number) => api.get<QATimeline>('/qa/mr-timeline', { params: { linkId, iid } }),
+  /** QA links for a Git project (id or path) the caller can see; [] = not linked. */
+  linkLookup: (gitConnectionId: string, project: string) =>
+    api.get<Array<{ linkId: string; workspaceId?: string; gitProject: string; provider: string }>>('/qa/links/lookup', { params: { gitConnectionId, project } }),
   reviews: (params: { linkId?: string; iid?: number; status?: string } = {}) =>
     api.get<QAReview[]>('/qa/reviews', { params }).then((res) => { res.data = res.data ?? []; return res; }),
   decideFinding: (id: string, fid: string, data: { status?: string; title?: string; body?: string; severity?: string; suggestion?: string }) =>

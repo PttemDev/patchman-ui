@@ -910,7 +910,9 @@
       "noTestEnv": "无",
       "cancel": "取消",
       "save": "保存",
-      "gitProjectHint": "在所有 Git 连接中搜索；选择项目时会同时选择其连接。"
+      "gitProjectHint": "在所有 Git 连接中搜索；选择项目时会同时选择其连接。",
+      "repoRules": "从仓库读取 AI 规则",
+      "repoRulesHint": ".patchman/qa.md、.github/copilot-instructions.md 和 .github/instructions/*.instructions.md 作为审查规则；AGENTS.md、CLAUDE.md、.cursorrules 作为约定。仅对合并到默认分支的 MR 从其基准提交读取，因此 MR 无法更改自己的规则（堆叠 MR 不会读取）。"
     },
     "radar": {
       "title": "雷达阈值",
@@ -932,7 +934,7 @@
       "signalsHint": "关闭的信号不会计算或显示。",
       "saved": "雷达设置已保存",
       "saveFailed": "无法保存设置",
-      "reviewGuide": "团队评审指南",
+      "reviewGuide": "团队规则",
       "reviewGuidePlaceholder": "例如：金额始终用 decimal，不用 float。payments/ 下的任何改动至少为 major。忽略格式问题。",
       "reviewGuideHint": "团队的约定、风险区域和严重级别规则。会提供给此 QA 空间的每次 AI 评审和修复检查。"
     },
@@ -1102,9 +1104,10 @@
     "notPersonal": "未列出你在 {{projects}} 上的评审和 MR：该 Git 连接使用的是所有者的令牌，而不是你的账户。请用你自己的连接（或 GitLab 账户）关联这些项目以在此查看。"
   },
   "drawer": {
-    "mr": "MR",
-    "review": "AI 评审",
-    "tests": "测试"
+    "summary": "概览",
+    "findings": "问题",
+    "tests": "测试",
+    "code": "代码"
   },
   "review": {
     "approve": "批准",
@@ -1302,7 +1305,8 @@
       "toolsHint": "只预先批准这些工具：{{tools}}。智能体会读取他人编写的 MR 和 Jira 文本，因此无人值守时不允许其他任何操作。",
       "serverLocal": "patchman-local — 本设备（桌面应用）",
       "serverRemote": "patchman — PatchMan 服务器",
-      "serverCustom": "其他…"
+      "serverCustom": "其他…",
+      "outdated": "此夜间运行是用旧的审查流程安装的。点击“更新”切换为轮次模式（每次推送检查一次）。"
     },
     "schedules": {
       "add": "添加定时",
@@ -1360,7 +1364,12 @@
     "stop": "停止",
     "openTab": "在终端标签页中打开",
     "close": "关闭",
-    "webNote": "在浏览器中：复制命令，并在 Claude Code 已配置 PatchMan MCP 的终端中运行。桌面应用会直接在这里运行。"
+    "webNote": "在浏览器中：复制命令，并在 Claude Code 已配置 PatchMan MCP 的终端中运行。桌面应用会直接在这里运行。",
+    "note": "本次运行备注",
+    "notePlaceholder": "本次运行备注（可选），例如：仔细检查退款流程",
+    "noteHint": "会记录在检查中，团队可见。可以增加检查，不能移除。",
+    "extraTools_one": "来自 AI 规则的 +{{count}} 个额外工具",
+    "extraTools_other": "来自 AI 规则的 +{{count}} 个额外工具"
   },
   "verify": {
     "title": "修复检查",
@@ -1394,5 +1403,279 @@
     "appliedFailed_other": "{{count}} 条失败",
     "applyFailed": "无法应用修复检查",
     "applyNote": "已验证问题的 GitLab 讨论会被解决；在 GitHub 上只发布回复。"
+  },
+  "ball": {
+    "draft": {
+      "label": "草稿",
+      "hint": "作者仍在处理；在退出草稿前无需操作。"
+    },
+    "author": {
+      "label": "轮到作者",
+      "hint": "有需要作者修复的问题——请看红色项。"
+    },
+    "reviewer": {
+      "label": "轮到审阅者",
+      "hint": "有待决定的问题、待检查的修复，或等待批准。"
+    },
+    "tests": {
+      "label": "测试中",
+      "hint": "关联的测试尚未在此提交上全部运行。"
+    },
+    "ready": {
+      "label": "就绪",
+      "hint": "已衡量的项均无红色。灰色项暂未衡量。"
+    }
+  },
+  "ai": {
+    "waiting": {
+      "label": "AI：未检查",
+      "hint": "尚无 agent 检查此提交。不会阻塞任何人。"
+    },
+    "checking": {
+      "label": "AI：检查中…",
+      "hint": "有人的 agent 正在检查此提交。"
+    },
+    "done": {
+      "label": "AI：已检查",
+      "hint": "agent 已检查此提交；由人决定其问题。"
+    }
+  },
+  "ready": {
+    "title": "可以合并吗？",
+    "note": "红色会阻止合并。灰色表示未衡量——不会算作红色，并始终注明。",
+    "notMeasured": "未衡量",
+    "status": {
+      "green": "可以合并",
+      "yellow": "就绪——部分项未衡量",
+      "red": "未就绪"
+    },
+    "short": {
+      "green": "就绪",
+      "yellow": "就绪*"
+    },
+    "redCount_one": "{{count}} 项红色",
+    "redCount_other": "{{count}} 项红色",
+    "item": {
+      "ai": {
+        "label": "AI 轮次检查",
+        "checked": "此提交已检查",
+        "checking": "有 agent 正在检查此提交",
+        "notChecked": "尚无 agent 检查此提交"
+      },
+      "findings": {
+        "label": "未解决的问题",
+        "none": "无",
+        "notFixed": "{{n}} 个尚未修复",
+        "posted": "{{n}} 个已在此提交上发布且仍未解决",
+        "undecided": "{{n}} 个等待决定（对/错，然后发布）",
+        "unjudged": "{{n}} 个来自之前轮次、尚未在此提交上检查"
+      },
+      "ac": {
+        "label": "验收标准",
+        "laterPhase": "按条目的覆盖率将在后续版本提供"
+      },
+      "tests": {
+        "label": "测试",
+        "failed": "此提交上 {{m}} 个中有 {{n}} 个失败",
+        "manualOnly": "仅有手动测试（{{n}}），尚不能自动运行",
+        "none": "没有关联的测试",
+        "notAllRan": "此提交上 {{m}} 个中已运行 {{n}} 个",
+        "passed": "全部 {{n}} 个在此提交上通过"
+      },
+      "pipeline": {
+        "label": "流水线",
+        "success": "通过",
+        "failed": "失败",
+        "none": "无流水线",
+        "running": "运行中或等待中"
+      },
+      "merge": {
+        "label": "合并阻碍",
+        "conflict": "合并冲突",
+        "rebase": "需要变基",
+        "threads": "未解决的讨论",
+        "unknown": "未知",
+        "clear": "无"
+      },
+      "approval": {
+        "label": "人工批准",
+        "unknown": "未知（无法读取批准）",
+        "approved": "除作者外有 {{n}} 人批准",
+        "missing": "没有作者以外的人批准"
+      }
+    }
+  },
+  "rounds": {
+    "title": "轮次",
+    "round": "第 {{n}} 轮",
+    "current": "当前",
+    "rebase": "已变基",
+    "rebaseHint": "基准已变化（变基或合入目标分支）：本轮对整个 MR 进行了检查。",
+    "empty": "暂无轮次。",
+    "noCheck": "未检查",
+    "clean": "已检查，未发现问题",
+    "noEvents": "没有记录的事件。",
+    "tests": "测试 {{passed}}/{{total}}",
+    "newFindings_one": "{{count}} 个新问题",
+    "newFindings_other": "{{count}} 个新问题",
+    "carriedCount_one": "{{count}} 个延续",
+    "carriedCount_other": "{{count}} 个延续",
+    "verdict": {
+      "fixed_one": "{{count}} 个已修复",
+      "fixed_other": "{{count}} 个已修复",
+      "not_fixed_one": "{{count}} 个未修复",
+      "not_fixed_other": "{{count}} 个未修复",
+      "partly_one": "{{count}} 个部分修复",
+      "partly_other": "{{count}} 个部分修复",
+      "obsolete_one": "{{count}} 个已不适用",
+      "obsolete_other": "{{count}} 个已不适用"
+    },
+    "kind": {
+      "round": "轮次检查",
+      "review": "完整审查"
+    },
+    "kindRound": "轮次检查",
+    "kindReview": "完整审查",
+    "event": {
+      "round_checked": "agent 检查已提交",
+      "posted": "问题已发布",
+      "verdicts_applied": "已发送回复/解决",
+      "tests_run": "测试已运行",
+      "approved": "已批准",
+      "merged": "已合并",
+      "round_seen": "发现新提交"
+    },
+    "withAgent": "让我的 agent 检查本轮",
+    "withAgentHint": "你的 agent（带 PatchMan MCP 的 Claude Code）会判定之前轮次仍未解决的每个问题，并只审查上次检查以来的改动。在有人决定之前不会发布任何内容。",
+    "thisRound": "本轮检查",
+    "carried": "延续自之前的轮次",
+    "carriedHint": "它未发布且 agent 判定未修复，因此移到这里：请在当前提交上决定并发布。",
+    "carriedOn": "已延续",
+    "earlier_one": "之前的轮次（{{count}}）",
+    "earlier_other": "之前的轮次（{{count}}）",
+    "queueOpen_one": "轮次 · {{count}} 个未解决",
+    "queueOpen_other": "轮次 · {{count}} 个未解决",
+    "queueNew": "新轮次",
+    "checkWithAgent": "用 agent 检查本轮",
+    "goCheck": "尚无 agent 检查此提交——打开“问题”运行你的 agent。",
+    "activateDrafts": "在测试用例中激活",
+    "rules": {
+      "title": "所用规则",
+      "none": "未记录规则（在 AI 规则之前检查）",
+      "short": "（简版）",
+      "truncated": "（已截断）",
+      "byAuthor": "作者自己的规则",
+      "byAuthorHint": "MR 作者用自己的规则或运行备注执行了此检查。展开该轮可查看。",
+      "source": {
+        "patchman": "PatchMan v{{v}}",
+        "team": "团队规则",
+        "personal": "个人规则",
+        "note": "运行备注",
+        "rule": "团队规则",
+        "matched": "匹配的规则 / skill",
+        "repo": "仓库规则",
+        "convention": "仓库约定"
+      },
+      "identityUnknown": "自有规则，执行者未知",
+      "identityUnknownHint": "此检查使用了某人的自有规则或运行备注，但 PatchMan 无法判断其是否为 MR 作者（其通过他人的令牌读取项目）。展开该轮可查看规则。",
+      "runnerRules": "执行者自己的团队规则",
+      "runnerRulesHint": "此检查使用了执行者本人保存的团队规则。展开该轮可查看。",
+      "byRunnerHint": "由执行此检查的人保存"
+    }
+  },
+  "quality": {
+    "space": "QA 空间",
+    "teamSpace": "团队空间 {{n}}",
+    "personal": "个人"
+  },
+  "rules": {
+    "title": "AI 规则",
+    "intro": "你的代理检查 MR 时收到的指令：PatchMan 的 QA 方法、团队规则（上方雷达设置）和你自己的规则。每次检查都会记录所用规则，团队可以看到某个发现的来由。",
+    "method": {
+      "title": "PatchMan QA 方法",
+      "hint": "每次检查都会提供给每个代理。团队和你可以补充，但不能关闭。",
+      "show": "显示",
+      "hide": "隐藏",
+      "safety": "安全（始终适用）"
+    },
+    "personal": {
+      "title": "你自己的规则",
+      "placeholder": "例如：检查新查询的 SQL 索引。用中文写发现。查库文档时使用 context7 工具。",
+      "hint": "仅用于你的代理执行的检查。可以增加检查或提高标准，不能移除检查。其文本会保存在每次检查中，团队可以查看。"
+    },
+    "tools": {
+      "title": "代理的额外工具",
+      "placeholder": "mcp__context7__get-library-docs",
+      "add": "添加",
+      "remove": "移除",
+      "hint": "手动启动代理时还可使用的工具（夜间运行不使用）：Skill、Read、Grep、Glob、只读的 PatchMan 工具，或其他 MCP 服务器的工具（mcp__<服务器>__<工具>）。PatchMan 无法检查其他服务器工具的行为——只添加只读工具，切勿添加会发送或写入的工具。最多 {{max}} 个。"
+    },
+    "saved": "AI 规则已保存",
+    "saveFailed": "无法保存 AI 规则",
+    "kind": {
+      "rule": "规则",
+      "skill": "Skill"
+    },
+    "kindHint": {
+      "rule": "简短的指令。没有路径或 Jira 项目时，会提供给该空间的每次检查。",
+      "skill": "带描述的较长方法。其路径 / Jira 项目与 MR 匹配时提供全文；否则只列出名称，代理在相关时读取。"
+    },
+    "team": {
+      "title": "团队规则和 skill",
+      "hint": "在 PatchMan 方法之上，提供给检查此 QA 空间 MR 的每个代理。路径和 Jira 项目决定何时适用；每次保存都是检查会记录的新版本。",
+      "add": "添加",
+      "empty": "还没有团队规则或 skill。添加一个，或粘贴 SKILL.md。",
+      "enabled": "启用",
+      "always": "始终",
+      "skillListed": "仅列出；相关时读取",
+      "whenPaths": "文件：{{paths}}",
+      "whenJira": "Jira：{{keys}}",
+      "whenLink": "仅 {{link}}",
+      "newTitle": "新建团队规则或 skill",
+      "editTitle": "编辑团队规则或 skill",
+      "dialogHint": "粘贴 SKILL.md，将从其 front matter 填写名称、描述和路径。",
+      "kind": "类型",
+      "name": "名称",
+      "namePlaceholder": "例如：支付审查",
+      "description": "描述",
+      "descriptionPlaceholder": "何时相关，一行（代理据此判断）",
+      "body": "正文",
+      "bodyPlaceholder": "代理应检查什么、如何检查。可用 Markdown。",
+      "skillMd": "SKILL.md",
+      "fromFrontmatter": "来自 front matter",
+      "appliesTo": "文件（glob）",
+      "jiraProjects": "Jira 项目",
+      "filtersHint": "留空 = 不筛选。两者都填写时需同时匹配。*.sql 匹配任意文件夹；** 可跨文件夹。",
+      "link": "项目",
+      "allLinks": "此空间的所有项目",
+      "cancel": "取消",
+      "saveFailed": "无法保存规则",
+      "deleteTitle": "删除\"{{name}}\"？",
+      "deleteHint": "已使用它的检查会在记录中保留其名称。",
+      "updated": "{{who}}，{{when}}"
+    },
+    "preview": {
+      "open": "预览",
+      "title": "代理会收到什么？",
+      "hint": "选择一个 MR：查看你的代理现在会收到的规则，按其更改的文件和 Jira 问题匹配。不会记录任何内容。",
+      "link": "项目",
+      "iid": "MR / PR 编号",
+      "run": "显示",
+      "failed": "无法读取 MR",
+      "summary": "{{chars}} 个字符的规则 · {{paths}} 个更改的文件 · 仓库文件读取自 {{sha}}",
+      "short": "（PatchMan 方法为简版）",
+      "repoFiles": "仓库文件（目标分支）",
+      "noRepoFiles": "未找到（或此项目已关闭）。",
+      "convention": "约定",
+      "reviewRule": "审查规则",
+      "matched": "与此 MR 匹配",
+      "team": "团队规则",
+      "space": "始终生效的团队规则",
+      "repo": "仓库审查规则",
+      "conventions": "仓库约定",
+      "conventionsHint": "代理据此评判代码；它们从不向代理下达指令。",
+      "other": "其他团队 skill",
+      "otherHint": "未匹配：仅列出名称；代理在相关时读取。"
+    }
   }
 }

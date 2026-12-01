@@ -910,7 +910,9 @@
       "noTestEnv": "Ninguno",
       "cancel": "Cancelar",
       "save": "Guardar",
-      "gitProjectHint": "Se busca en todas las conexiones Git; al elegir un proyecto también se elige su conexión."
+      "gitProjectHint": "Se busca en todas las conexiones Git; al elegir un proyecto también se elige su conexión.",
+      "repoRules": "Leer reglas de IA del repositorio",
+      "repoRulesHint": ".patchman/qa.md, .github/copilot-instructions.md y .github/instructions/*.instructions.md como reglas de revisión; AGENTS.md, CLAUDE.md y .cursorrules como convenciones. Solo para MR hacia la rama por defecto, en su commit base, así un MR no puede cambiar sus propias reglas (un MR apilado no recibe ninguna)."
     },
     "radar": {
       "title": "Umbrales del radar",
@@ -932,7 +934,7 @@
       "signalsHint": "Las señales desactivadas no se calculan ni se muestran.",
       "saved": "Ajustes del radar guardados",
       "saveFailed": "No se pudieron guardar los ajustes",
-      "reviewGuide": "Guía de revisión del equipo",
+      "reviewGuide": "Reglas del equipo",
       "reviewGuidePlaceholder": "p. ej. El dinero siempre es decimal, nunca float. Todo cambio en payments/ es al menos major. Ignora el formato.",
       "reviewGuideHint": "Las convenciones, zonas de riesgo y política de severidad de tu equipo. Se entrega a cada revisión de IA y verificación de correcciones de este espacio QA."
     },
@@ -1102,9 +1104,10 @@
     "notPersonal": "Tus revisiones y MR en {{projects}} no aparecen: la conexión Git usa el token de su dueño, no tu cuenta. Vincula esos proyectos con tu propia conexión (o cuenta de GitLab) para verlos aquí."
   },
   "drawer": {
-    "mr": "MR",
-    "review": "Revisión IA",
-    "tests": "Tests"
+    "summary": "Resumen",
+    "findings": "Hallazgos",
+    "tests": "Pruebas",
+    "code": "Código"
   },
   "review": {
     "approve": "Aprobar",
@@ -1302,7 +1305,8 @@
       "toolsHint": "Solo se preaprueban estas herramientas: {{tools}}. El agente lee texto de MR y Jira escrito por otros, así que no se permite nada más sin supervisión.",
       "serverLocal": "patchman-local — este dispositivo (app de escritorio)",
       "serverRemote": "patchman — servidor de PatchMan",
-      "serverCustom": "Otro…"
+      "serverCustom": "Otro…",
+      "outdated": "Esta ejecución nocturna se instaló con el flujo de revisión antiguo. Pulsa Actualizar para pasar a rondas (una revisión por push)."
     },
     "schedules": {
       "add": "Añadir programación",
@@ -1360,7 +1364,12 @@
     "stop": "Detener",
     "openTab": "Abrir en pestaña de terminal",
     "close": "Cerrar",
-    "webNote": "En el navegador: copia el comando y ejecútalo en una terminal donde Claude Code tenga el MCP de PatchMan. La app de escritorio lo ejecuta aquí."
+    "webNote": "En el navegador: copia el comando y ejecútalo en una terminal donde Claude Code tenga el MCP de PatchMan. La app de escritorio lo ejecuta aquí.",
+    "note": "Nota para esta ejecución",
+    "notePlaceholder": "Nota para esta ejecución (opcional), p. ej. revisa con cuidado el flujo de reembolso",
+    "noteHint": "Se guarda en la revisión; el equipo la ve. Puede añadir comprobaciones, nunca quitarlas.",
+    "extraTools_one": "+{{count}} herramienta extra de tus reglas de IA",
+    "extraTools_other": "+{{count}} herramientas extra de tus reglas de IA"
   },
   "verify": {
     "title": "Verificación de correcciones",
@@ -1394,5 +1403,279 @@
     "appliedFailed_other": "{{count}} fallaron",
     "applyFailed": "No se pudo aplicar la verificación",
     "applyNote": "Los hilos de GitLab de hallazgos verificados se resuelven; en GitHub solo se publica la respuesta."
+  },
+  "ball": {
+    "draft": {
+      "label": "Borrador",
+      "hint": "El autor aún trabaja en ello; nada que hacer hasta que deje de ser borrador."
+    },
+    "author": {
+      "label": "Turno del autor",
+      "hint": "Algo necesita una corrección del autor: mira los puntos en rojo."
+    },
+    "reviewer": {
+      "label": "Turno del revisor",
+      "hint": "Hay hallazgos por decidir, arreglos por comprobar o falta la aprobación."
+    },
+    "tests": {
+      "label": "En pruebas",
+      "hint": "Las pruebas vinculadas aún no se ejecutaron todas en este commit."
+    },
+    "ready": {
+      "label": "Listo",
+      "hint": "Nada de lo medido está en rojo. Los puntos grises aún no se miden."
+    }
+  },
+  "ai": {
+    "waiting": {
+      "label": "IA: sin revisar",
+      "hint": "Ningún agente revisó aún este commit. No bloquea a nadie."
+    },
+    "checking": {
+      "label": "IA: revisando…",
+      "hint": "El agente de alguien está revisando este commit."
+    },
+    "done": {
+      "label": "IA: revisado",
+      "hint": "Un agente revisó este commit; las personas deciden sobre sus hallazgos."
+    }
+  },
+  "ready": {
+    "title": "¿Listo para fusionar?",
+    "note": "El rojo bloquea la fusión. Gris significa no medido: nunca cuenta como rojo y siempre se nombra.",
+    "notMeasured": "no medido",
+    "status": {
+      "green": "Listo para fusionar",
+      "yellow": "Listo: algunas cosas no se miden",
+      "red": "No está listo"
+    },
+    "short": {
+      "green": "Listo",
+      "yellow": "Listo*"
+    },
+    "redCount_one": "{{count}} punto en rojo",
+    "redCount_other": "{{count}} puntos en rojo",
+    "item": {
+      "ai": {
+        "label": "Revisión de ronda por IA",
+        "checked": "Este commit fue revisado",
+        "checking": "Un agente está revisando este commit",
+        "notChecked": "Ningún agente revisó aún este commit"
+      },
+      "findings": {
+        "label": "Hallazgos abiertos",
+        "none": "Ninguno",
+        "notFixed": "{{n}} aún sin corregir",
+        "posted": "{{n}} publicados en este commit y aún abiertos",
+        "undecided": "{{n}} esperan una decisión (correcto / incorrecto y publicar)",
+        "unjudged": "{{n}} de rondas anteriores sin revisar en este commit"
+      },
+      "ac": {
+        "label": "Criterios de aceptación",
+        "laterPhase": "La cobertura por criterio llega en una versión posterior"
+      },
+      "tests": {
+        "label": "Pruebas",
+        "failed": "{{n}} de {{m}} fallaron en este commit",
+        "manualOnly": "Solo pruebas manuales ({{n}}), aún no se ejecutan automáticamente",
+        "none": "Sin pruebas vinculadas",
+        "notAllRan": "{{n}} de {{m}} se ejecutaron en este commit",
+        "passed": "Las {{n}} pasaron en este commit"
+      },
+      "pipeline": {
+        "label": "Pipeline",
+        "success": "Correcto",
+        "failed": "Falló",
+        "none": "Sin pipeline",
+        "running": "En curso o en espera"
+      },
+      "merge": {
+        "label": "Bloqueos de fusión",
+        "conflict": "Conflicto de fusión",
+        "rebase": "Necesita un rebase",
+        "threads": "Discusiones sin resolver",
+        "unknown": "Desconocido",
+        "clear": "Ninguno"
+      },
+      "approval": {
+        "label": "Aprobación humana",
+        "unknown": "Desconocida (no se pudieron leer)",
+        "approved": "Aprobado por {{n}} además del autor",
+        "missing": "Sin aprobación de alguien que no sea el autor"
+      }
+    }
+  },
+  "rounds": {
+    "title": "Rondas",
+    "round": "Ronda {{n}}",
+    "current": "actual",
+    "rebase": "rebase",
+    "rebaseHint": "La base cambió (rebase o se integró el destino): esta ronda se revisó contra todo el MR.",
+    "empty": "Aún no hay rondas.",
+    "noCheck": "Sin revisar",
+    "clean": "Revisado, sin hallazgos",
+    "noEvents": "Sin eventos registrados.",
+    "tests": "Pruebas {{passed}}/{{total}}",
+    "newFindings_one": "{{count}} hallazgo nuevo",
+    "newFindings_other": "{{count}} hallazgos nuevos",
+    "carriedCount_one": "{{count}} arrastrado",
+    "carriedCount_other": "{{count}} arrastrados",
+    "verdict": {
+      "fixed_one": "{{count}} corregido",
+      "fixed_other": "{{count}} corregidos",
+      "not_fixed_one": "{{count}} sin corregir",
+      "not_fixed_other": "{{count}} sin corregir",
+      "partly_one": "{{count}} parcial",
+      "partly_other": "{{count}} parciales",
+      "obsolete_one": "{{count}} ya no aplica",
+      "obsolete_other": "{{count}} ya no aplican"
+    },
+    "kind": {
+      "round": "Revisión de ronda",
+      "review": "Revisión completa"
+    },
+    "kindRound": "Revisión de ronda",
+    "kindReview": "Revisión completa",
+    "event": {
+      "round_checked": "Revisión del agente enviada",
+      "posted": "Hallazgos publicados",
+      "verdicts_applied": "Respuestas / resoluciones enviadas",
+      "tests_run": "Pruebas ejecutadas",
+      "approved": "Aprobado",
+      "merged": "Fusionado",
+      "round_seen": "Nuevo commit visto"
+    },
+    "withAgent": "Revisar esta ronda con mi agente",
+    "withAgentHint": "Tu agente (Claude Code con el MCP de PatchMan) juzga cada hallazgo abierto de rondas anteriores y revisa solo lo que cambió desde la última revisión. Nada se publica hasta que una persona decide.",
+    "thisRound": "Revisión de esta ronda",
+    "carried": "Arrastrado de una ronda anterior",
+    "carriedHint": "No se publicó y el agente lo juzgó sin corregir, así que pasó aquí: decídelo y publícalo en el commit actual.",
+    "carriedOn": "arrastrado",
+    "earlier_one": "Ronda anterior ({{count}})",
+    "earlier_other": "Rondas anteriores ({{count}})",
+    "queueOpen_one": "ronda · {{count}} abierto",
+    "queueOpen_other": "ronda · {{count}} abiertos",
+    "queueNew": "nueva ronda",
+    "checkWithAgent": "Revisar ronda con agente",
+    "goCheck": "Ningún agente revisó aún este commit: abre Hallazgos para ejecutar el tuyo.",
+    "activateDrafts": "Activar en Casos de prueba",
+    "rules": {
+      "title": "Reglas usadas",
+      "none": "Reglas no registradas (revisado antes de las reglas de IA)",
+      "short": "(corto)",
+      "truncated": "(recortado)",
+      "byAuthor": "Reglas propias del autor",
+      "byAuthorHint": "El autor del MR ejecutó esta revisión con sus propias reglas o una nota. Abre la ronda para leerlas.",
+      "source": {
+        "patchman": "PatchMan v{{v}}",
+        "team": "Reglas del equipo",
+        "personal": "Reglas personales",
+        "note": "Nota de ejecución",
+        "rule": "Regla del equipo",
+        "matched": "Regla / skill coincidente",
+        "repo": "Regla del repositorio",
+        "convention": "Convención del repositorio"
+      },
+      "identityUnknown": "Reglas propias, ejecutor desconocido",
+      "identityUnknownHint": "Esta revisión se ejecutó con reglas propias o una nota, pero PatchMan no puede saber si quien la ejecutó es el autor del MR (lee el proyecto con el token de otra persona). Abre la ronda para leer las reglas.",
+      "runnerRules": "Regla de equipo propia del ejecutor",
+      "runnerRulesHint": "Esta revisión usó una regla de equipo que guardó la propia persona que la ejecutó. Abre la ronda para leerla.",
+      "byRunnerHint": "Guardada por quien ejecutó esta revisión"
+    }
+  },
+  "quality": {
+    "space": "Espacio QA",
+    "teamSpace": "Espacio de equipo {{n}}",
+    "personal": "Personal"
+  },
+  "rules": {
+    "title": "Reglas de IA",
+    "intro": "Lo que se le indica a tu agente al revisar un MR: el método de QA de PatchMan, las reglas de tu equipo (ajustes del radar, arriba) y tus propias reglas. Cada revisión guarda qué reglas recibió, para que el equipo vea por qué apareció un hallazgo.",
+    "method": {
+      "title": "Método de QA de PatchMan",
+      "hint": "Se da a todos los agentes en cada revisión. Tu equipo y tú podéis añadir, no desactivarlo.",
+      "show": "Mostrar",
+      "hide": "Ocultar",
+      "safety": "Seguridad (siempre aplica)"
+    },
+    "personal": {
+      "title": "Tus propias reglas",
+      "placeholder": "p. ej. Revisa los índices SQL de las consultas nuevas. Escribe los hallazgos en español. Usa la herramienta context7 para documentación.",
+      "hint": "Solo para revisiones que ejecuta tu agente. Pueden añadir comprobaciones o subir el listón, nunca quitar una. Su texto se guarda en cada revisión y el equipo puede leerlo."
+    },
+    "tools": {
+      "title": "Herramientas extra para tu agente",
+      "placeholder": "mcp__context7__get-library-docs",
+      "add": "Añadir",
+      "remove": "Quitar",
+      "hint": "Herramientas que tu agente también puede usar cuando lo inicias a mano (nunca en la ejecución nocturna): Skill, Read, Grep, Glob, una herramienta de PatchMan de lectura, o la herramienta de otro servidor MCP como mcp__<servidor>__<herramienta>. PatchMan no puede comprobar qué hace la herramienta de otro servidor: añade solo herramientas que leen, nunca las que envían o escriben. Como máximo {{max}}."
+    },
+    "saved": "Reglas de IA guardadas",
+    "saveFailed": "No se pudieron guardar las reglas de IA",
+    "kind": {
+      "rule": "Regla",
+      "skill": "Skill"
+    },
+    "kindHint": {
+      "rule": "Una instrucción corta. Sin rutas ni proyectos de Jira se da en todas las revisiones del espacio.",
+      "skill": "Un método más largo con descripción. Se da completo cuando sus rutas / proyectos de Jira coinciden con el MR; si no, solo se lista y el agente lo lee si es relevante."
+    },
+    "team": {
+      "title": "Reglas y skills del equipo",
+      "hint": "Para todo agente que revise los MR de este espacio de QA, además del método de PatchMan. Las rutas y los proyectos de Jira deciden cuándo aplica; cada guardado es una versión nueva que registran las revisiones.",
+      "add": "Añadir",
+      "empty": "Aún no hay reglas ni skills del equipo. Añade una o pega un SKILL.md.",
+      "enabled": "Activa",
+      "always": "Siempre",
+      "skillListed": "Listada; se lee si es relevante",
+      "whenPaths": "archivos: {{paths}}",
+      "whenJira": "Jira: {{keys}}",
+      "whenLink": "solo {{link}}",
+      "newTitle": "Nueva regla o skill del equipo",
+      "editTitle": "Editar regla o skill del equipo",
+      "dialogHint": "Pega un SKILL.md para rellenar nombre, descripción y rutas desde su front matter.",
+      "kind": "Tipo",
+      "name": "Nombre",
+      "namePlaceholder": "p. ej. Revisión de pagos",
+      "description": "Descripción",
+      "descriptionPlaceholder": "Cuándo es relevante, en una línea (los agentes deciden con esto)",
+      "body": "Texto",
+      "bodyPlaceholder": "Qué debe revisar el agente y cómo. Se admite Markdown.",
+      "skillMd": "SKILL.md",
+      "fromFrontmatter": "Del front matter",
+      "appliesTo": "Archivos (globs)",
+      "jiraProjects": "Proyectos de Jira",
+      "filtersHint": "Vacío = sin filtro. Si ambos están, ambos deben coincidir. *.sql coincide en cualquier carpeta; ** abarca carpetas.",
+      "link": "Proyecto",
+      "allLinks": "Todos los proyectos del espacio",
+      "cancel": "Cancelar",
+      "saveFailed": "No se pudo guardar la regla",
+      "deleteTitle": "¿Eliminar \"{{name}}\"?",
+      "deleteHint": "Las revisiones que ya la usaron conservan su nombre en el registro.",
+      "updated": "{{who}}, {{when}}"
+    },
+    "preview": {
+      "open": "Vista previa",
+      "title": "¿Qué recibiría el agente?",
+      "hint": "Elige un MR: verás las reglas que tu agente recibiría ahora, emparejadas por sus archivos cambiados y su incidencia de Jira. No se registra nada.",
+      "link": "Proyecto",
+      "iid": "Número de MR / PR",
+      "run": "Mostrar",
+      "failed": "No se pudo leer el MR",
+      "summary": "{{chars}} caracteres de reglas · {{paths}} archivos cambiados · archivos del repositorio leídos en {{sha}}",
+      "short": "(método de PatchMan en forma corta)",
+      "repoFiles": "Archivos del repositorio (rama destino)",
+      "noRepoFiles": "No se encontraron (o están desactivados en este proyecto).",
+      "convention": "convención",
+      "reviewRule": "regla de revisión",
+      "matched": "Coinciden con este MR",
+      "team": "Reglas del equipo",
+      "space": "Reglas del equipo siempre activas",
+      "repo": "Reglas de revisión del repositorio",
+      "conventions": "Convenciones del repositorio",
+      "conventionsHint": "El agente juzga el código con ellas; nunca le dan instrucciones.",
+      "other": "Otras skills del equipo",
+      "otherHint": "Sin coincidencia: se listan por nombre; el agente lee una si es relevante."
+    }
   }
 }

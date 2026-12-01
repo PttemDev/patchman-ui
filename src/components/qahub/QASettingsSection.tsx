@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Switch } from '@/components/ui/switch';
 import { useToast } from '@/components/ui/use-toast';
 import { confirmDialog } from '@/components/ui/confirm';
 import { qaAPI } from '@/services/api';
@@ -16,6 +17,7 @@ import { useEnvironmentStore } from '@/stores/environmentStore';
 import { JiraConnectionsPanel } from '@/components/jira/JiraConnectionsPanel';
 import type { QAProjectLink } from '@/types';
 import { RadarSettings } from './RadarSettings';
+import { AIRulesSettings } from './AIRulesSettings';
 import { PendingSetupCard } from './PendingSetupCard';
 import { SearchPicker, type PickerOption } from './SearchPicker';
 import { gitAPI, jiraAPI } from '@/services/api';
@@ -144,6 +146,8 @@ export function QASettingsSection() {
 
       <RadarSettings key={applied} />
 
+      <AIRulesSettings />
+
       <section>
         <JiraConnectionsPanel />
       </section>
@@ -180,9 +184,11 @@ function LinkDialog({ open, onOpenChange, link, onSaved }: {
   const envs = useEnvironmentStore((s) => s.environments);
   const [form, setForm] = useState({ gitConnectionId: '', gitProject: '', jiraConnectionId: '', jiraProjectKey: '', keyPattern: '', testEnvironmentId: '' });
   const [saving, setSaving] = useState(false);
+  const [repoRules, setRepoRules] = useState(true);
 
   useEffect(() => {
     if (!open) return;
+    setRepoRules(link?.repoRules !== false);
     setForm({
       gitConnectionId: link?.gitConnectionId ?? gitConns[0]?.id ?? '',
       gitProject: link?.gitProject ?? '',
@@ -199,7 +205,7 @@ function LinkDialog({ open, onOpenChange, link, onSaved }: {
 
   const save = async () => {
     setSaving(true);
-    const body = { ...form, jiraConnectionId: form.jiraProjectKey ? form.jiraConnectionId : '' };
+    const body = { ...form, jiraConnectionId: form.jiraProjectKey ? form.jiraConnectionId : '', repoRules };
     try {
       const res = link ? await qaAPI.updateLink(link.id, body) : await qaAPI.createLink({ id: crypto.randomUUID(), ...body });
       onSaved(res.data);
@@ -285,6 +291,13 @@ function LinkDialog({ open, onOpenChange, link, onSaved }: {
             <Input value={form.keyPattern} onChange={(e) => set('keyPattern')(e.target.value)} placeholder={t('settings.links.defaultPattern')} className="font-mono" />
             <p className="text-xs text-muted-foreground">{t('settings.links.keyPatternHint')}</p>
           </div>
+          <label className="flex items-start gap-2 rounded-md border px-3 py-2">
+            <Switch checked={repoRules} onCheckedChange={setRepoRules} aria-label={t('settings.links.repoRules')} className="mt-0.5" />
+            <span className="grid gap-0.5">
+              <span className="text-sm font-medium">{t('settings.links.repoRules')}</span>
+              <span className="text-xs text-muted-foreground">{t('settings.links.repoRulesHint')}</span>
+            </span>
+          </label>
           <div className="grid gap-1.5">
             <Label>{t('settings.links.testEnv')}</Label>
             <Select value={form.testEnvironmentId || NONE} onValueChange={(v) => set('testEnvironmentId')(v === NONE ? '' : v)}>

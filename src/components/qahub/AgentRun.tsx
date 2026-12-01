@@ -4,7 +4,8 @@ import { Bot, CheckCircle2, Copy, ExternalLink, Loader2, Play, Square, X } from 
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/components/ui/use-toast';
 import { cn } from '@/lib/utils';
-import { agentCommand, canLaunchAgent, toolNames } from './agentLaunch';
+import { Input } from '@/components/ui/input';
+import { agentCommand, canLaunchAgent, loadExtraTools, toolNames, withNote } from './agentLaunch';
 
 // Runs your own agent (Claude Code) right here, in a terminal session shown
 // under the card — no tab to switch to. The session keeps running if the
@@ -12,10 +13,11 @@ import { agentCommand, canLaunchAgent, toolNames } from './agentLaunch';
 // still ask for permission in the embedded terminal.
 
 const runs = new Map<string, string>(); // run key → terminal session id
+const autoStarted = new Set<string>(); // autoStart tokens already used (one start per click)
 
 type Phase = 'idle' | 'starting' | 'running' | 'done' | 'ended';
 
-export function AgentRunCard({ runKey, prompt, tools, title, hint, doneCheck, onDone }: {
+export function AgentRunCard({ runKey, prompt: basePrompt, tools, title, hint, doneCheck, onDone, autoStart, noteable }: {
   runKey: string;
   prompt: string;
   tools: string[];
@@ -24,13 +26,28 @@ export function AgentRunCard({ runKey, prompt, tools, title, hint, doneCheck, on
   /** Polled while running; true = the agent's work arrived (then it exits). */
   doneCheck?: () => Promise<boolean>;
   onDone?: () => void;
+  /** A one-time token: start the agent as the card appears (desktop only; the
+   *  queue's "… with my agent" button). A token starts at most one run, even
+   *  if the card remounts. */
+  autoStart?: string;
+  /** Show "Note for this run": it reaches the context tool and is recorded
+   *  on the check (QA_AGENT_RULES_PLAN Q1.d-1). */
+  noteable?: boolean;
 }) {
   const { t } = useTranslation('qa');
   const { toast } = useToast();
   const host = useRef<HTMLDivElement>(null);
   const [sid, setSid] = useState<string | null>(() => runs.get(runKey) ?? null);
   const [phase, setPhase] = useState<Phase>(() => (runs.has(runKey) ? 'running' : 'idle'));
-  const cmd = agentCommand(prompt, toolNames(tools));
+  const [note, setNote] = useState('');
+  const [extra, setExtra] = useState<string[]>([]);
+  useEffect(() => {
+    let alive = true;
+    void loadExtraTools().then((x) => { if (alive) setExtra(x); });
+    return () => { alive = false; };
+  }, []);
+  const prompt = noteable ? withNote(basePrompt, note) : basePrompt;
+  const cmd = agentCommand(prompt, [...toolNames(tools), ...extra]);
   const desktop = canLaunchAgent();
   const onDoneRef = useRef(onDone);
   onDoneRef.current = onDone;
@@ -91,6 +108,15 @@ export function AgentRunCard({ runKey, prompt, tools, title, hint, doneCheck, on
     toast({ title: t('review.launchFailed'), variant: 'destructive' });
   }, [cmd, runKey, t, toast]);
 
+  // The queue's "Review / Verify with my agent" opens the panel and starts the
+  // agent in one click (QA_MR_LOOP_RFC Q1.a). An already running session is
+  // re-attached instead (phase 'running').
+  useEffect(() => {
+    if (!autoStart || !desktop || autoStarted.has(autoStart) || phase !== 'idle') return;
+    autoStarted.add(autoStart);
+    void start();
+  }, [autoStart, desktop, phase, start]);
+
   const stop = async () => {
     if (!sid) return;
     const v = await import('@/components/terminal/terminalView');
@@ -117,6 +143,14 @@ export function AgentRunCard({ runKey, prompt, tools, title, hint, doneCheck, on
           {phase === 'done' && <span className="ml-1 inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] text-emerald-700 dark:text-emerald-400"><CheckCircle2 className="h-3 w-3" />{t('agentRun.done')}</span>}
         </div>
         <p className="mt-1 text-xs text-muted-foreground">{hint}</p>
+        {noteable && (phase === 'idle' || phase === 'ended' || phase === 'done') && (
+          <div className="mt-3 grid gap-1">
+            <Input value={note} maxLength={1000} onChange={(e) => setNote(e.target.value)} className="h-8 text-xs"
+              placeholder={t('agentRun.notePlaceholder')} aria-label={t('agentRun.note')} />
+            <p className="text-[11px] text-muted-foreground">{t('agentRun.noteHint')}</p>
+          </div>
+        )}
+        {extra.length > 0 && <p className="mt-2 text-[11px] text-muted-foreground" title={extra.join(', ')}>{t('agentRun.extraTools', { count: extra.length })}</p>}
         <div className="mt-3 flex flex-wrap gap-2">
           {desktop && (phase === 'idle' || phase === 'ended' || phase === 'done') && (
             <Button size="sm" className="h-8 gap-1.5 text-xs" onClick={() => void start()}><Play className="h-3.5 w-3.5" />{phase === 'idle' ? t('agentRun.run') : t('agentRun.runAgain')}</Button>

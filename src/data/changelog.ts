@@ -7,6 +7,37 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.81.0',
+    date: '2026-12-01',
+    title: 'CR + QA Hub: AI rules and skills',
+    changes: [
+      'Every AI check now gets PatchMan\'s QA method: severities with examples, a checklist (acceptance criteria, correctness, security, data, concurrency, errors, contracts, performance, observability, tests), how to write a finding and how to judge earlier ones. See it in Hub → Settings → AI rules.',
+      'Your own rules: add instructions only your agent gets, like "look at SQL indexes" or "write findings in Turkish". They may add checks, never remove one, and the team can read them on the check.',
+      'Extra tools for your agent when you start it by hand (never the night run): Skill, Read, Grep, Glob, reading PatchMan tools, or another MCP server\'s tools. PatchMan can\'t check what another server\'s tool does, so add only ones that read.',
+      'Note for this run: the round and fix-check cards take a one-line note that reaches the agent and is saved on the check.',
+      'Team rules and skills: add rules that apply always, to some files (globs) or to some Jira projects, and skills that are given in full when they match the MR and otherwise listed by name for the agent to read. Paste a SKILL.md to fill the name, description and paths. Preview what an agent would get for any MR.',
+      'Repository rules: .patchman/qa.md, .github/copilot-instructions.md and .github/instructions/*.instructions.md are read as review rules, AGENTS.md, CLAUDE.md and .cursorrules as conventions (never instructions to the agent). They are read only for MRs into the default branch, from the target branch, so an MR can\'t change its own rules. Turn it off per project.',
+      'Every round shows the rules it was given, with names and versions. A round shaped by the MR author\'s own rules, or by a team rule its runner saved themself, gets a badge, and that rule\'s text stays on the round.',
+      'AI agents get qa_rules to read a team skill; the context tools take a note. Update an existing night run in Automation to give it the new tool.',
+    ],
+  },
+  {
+    version: '1.80.0',
+    date: '2026-12-01',
+    title: 'CR + QA Hub: MRs round by round',
+    changes: [
+      'Every push to an MR is now a round. Your agent does one check per round: a verdict (fixed, not fixed, partly, no longer applies) on every finding still open from earlier rounds, and a review of only what changed since the last check. After a rebase it reads the whole MR again.',
+      'Findings nobody decided on are no longer lost when new commits arrive: an unposted blocker or major judged not fixed moves into the new round, marked "Carried from an earlier round", so it can be decided and posted on the current commit.',
+      'New MR page with four tabs: Summary, Findings, Tests and Code. Summary shows whose turn it is (author, reviewer, testing, ready), a "Ready to merge?" checklist with a plain reason for each item, and the MR\'s rounds. Things that can\'t be measured yet show as gray, never as red.',
+      'The Radar shows whose turn it is on every MR, and the board\'s columns are now Author\'s turn, Reviewer\'s turn, Testing, Ready and Draft.',
+      'Git tool: an MR in a project linked to a QA space gets a Quality tab with the same summary and findings.',
+      'Tests tab: each run says which round it tested; a button takes you to Test cases to activate draft tests.',
+      'Fix checks now cover the open findings of every earlier review, not only the latest one, and reach the MR\'s author too. "Review with agent" in the queue starts the agent right away (desktop app).',
+      'Tests an AI agent writes for an MR or Jira issue always start as drafts; a person activates them before they run.',
+      'AI agents get qa_round_context and qa_submit_round; qa_review_queue takes rounds=true and qa_radar shows whose turn it is. The night run and "Work my queue" now work round by round — update an existing night run in Automation.',
+    ],
+  },
+  {
     version: '1.79.1',
     date: '2026-11-30',
     title: 'Fix: macOS updates on another disk + variables with a dash',

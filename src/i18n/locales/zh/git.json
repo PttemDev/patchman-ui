@@ -835,7 +835,8 @@
       "merge": "合并提交",
       "squash": "压缩合并",
       "rebase": "变基合并"
-    }
+    },
+    "tabQuality": "质量"
   },
   "tree": {
     "title": "项目",

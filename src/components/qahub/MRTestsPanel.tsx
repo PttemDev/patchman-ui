@@ -12,6 +12,7 @@ import type { QAMRRef, QAMRTests } from '@/types';
 import { AgentRunCard } from './AgentRun';
 import { TEST_TOOLS, testsPrompt } from './agentLaunch';
 import { mrLabel, useAge } from './qaRadarUtil';
+import { openQAHub } from './openQAHub';
 
 const NONE = '__none__';
 
@@ -22,7 +23,7 @@ function errText(e: unknown, fallback: string) {
 // MR tests (CR_QA_RFC P2): cases linked to the MR (its ref or Jira key),
 // drafted by your agent from the acceptance criteria; one click runs them on
 // the link's test environment; results go to the MR or Jira on your click.
-export function MRTestsPanel({ mr }: { mr: QAMRRef }) {
+export function MRTestsPanel({ mr, roundOf }: { mr: QAMRRef; /** "Round N" of a commit (from the MR's timeline). */ roundOf?: (sha?: string) => number | null }) {
   const { t } = useTranslation('qa');
   const { toast } = useToast();
   const age = useAge();
@@ -92,7 +93,12 @@ export function MRTestsPanel({ mr }: { mr: QAMRRef }) {
         </span>
       </div>
 
-      {drafts > 0 && <p className="rounded-md border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-xs text-muted-foreground">{t('mrTests.draftsNote', { count: drafts })}</p>}
+      {drafts > 0 && (
+        <p className="flex flex-wrap items-center gap-2 rounded-md border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-xs text-muted-foreground">
+          {t('mrTests.draftsNote', { count: drafts })}
+          <Button size="sm" variant="outline" className="ml-auto h-6 text-[11px]" onClick={() => openQAHub('cases')}>{t('rounds.activateDrafts')}</Button>
+        </p>
+      )}
       <section className="space-y-2">
         <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t('mrTests.cases')}</h4>
         {data.cases.length === 0 ? (
@@ -129,6 +135,12 @@ export function MRTestsPanel({ mr }: { mr: QAMRRef }) {
                   {r.status === 'passed' ? <CheckCircle2 className="h-4 w-4 text-emerald-500" /> : r.status === 'cancelled' ? <CircleSlash className="h-4 w-4 text-muted-foreground" /> : <XCircle className="h-4 w-4 text-red-500" />}
                   <span className="text-xs">{t('mrTests.result', { passed, failed })}</span>
                   <span className="text-[11px] text-muted-foreground">{age(r.startedAt)}</span>
+                  {r.headSha && (
+                    <span className={cn('rounded px-1 text-[10px]', r.headSha === mr.headSha ? 'bg-primary/15 text-primary' : 'bg-muted text-muted-foreground')} title={r.headSha}>
+                      {(() => { const n = roundOf?.(r.headSha); return n ? t('rounds.round', { n }) : r.headSha.slice(0, 8); })()}
+                      {r.headSha === mr.headSha ? ` · ${t('rounds.current')}` : ''}
+                    </span>
+                  )}
                   <span className="ml-auto flex gap-1">
                     <Button size="sm" variant="ghost" className="h-7 gap-1 text-xs" onClick={() => void post(r.id, 'mr')}><MessageSquare className="h-3 w-3" />{t('mrTests.postMR')}</Button>
                     {r.jiraKey && <Button size="sm" variant="ghost" className="h-7 gap-1 text-xs" onClick={() => void post(r.id, 'jira')}><MessageSquare className="h-3 w-3" />{t('mrTests.postJira')}</Button>}

@@ -1,10 +1,13 @@
-import { useCallback, useEffect, useState } from 'react';
+import { Suspense, useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   AlertTriangle, Check, ExternalLink, GitBranch, GitMerge, GitPullRequest, Loader2, MessageSquare,
   Plus, RefreshCw, Search, ThumbsUp, UserPlus, X, Download, PanelLeftOpen, Pencil, Clock,
 } from 'lucide-react';
-import { gitAPI } from '@/services/api';
+import { gitAPI, qaAPI } from '@/services/api';
+import { lazyWithReload } from '@/lib/lazyWithReload';
+import { useQAScopeStore } from '@/stores/qaScopeStore';
+import type { QALinkHit } from '@/components/qahub/MRQuality';
 import { gitOpsToken } from '@/stores/gitConnectionStore';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -24,7 +27,11 @@ import { EditMRDialog, MRAwardsBar, MRCopyMenu, MRMetaSummary } from './GitMRMet
 import { MRCommitsTab, MRFileTree, MRPipelinesTab } from './GitMRTabs';
 import { useViewedFiles } from './mrViewed';
 
-type DetailTab = 'overview' | 'commits' | 'pipelines' | 'changes';
+type DetailTab = 'overview' | 'commits' | 'pipelines' | 'changes' | 'quality';
+
+// The CR + QA "Kalite" tab (QA_MR_LOOP_RFC Q1.b), loaded only when the
+// project is linked in a QA space.
+const MRQuality = lazyWithReload(() => import('@/components/qahub/MRQuality'));
 import { extractErr, timeAgo } from './util';
 
 type Filter = 'opened' | 'review' | 'created' | 'assigned' | 'merged' | 'all';
@@ -159,8 +166,10 @@ export function GitMRPanel({ connId, project, canWrite, localRepo, currentBranch
   );
 }
 
-export function MRDetail({ connId, project, iid, canWrite, localRepo, onChanged, onCheckedOut, onTabChange, provider, onResolveConflicts, resolving, hasLocalClone }: {
+export function MRDetail({ connId, project, iid, canWrite, localRepo, onChanged, onCheckedOut, onTabChange, provider, onResolveConflicts, resolving, hasLocalClone, hideQuality }: {
   provider?: string;
+  /** The Hub's MR page already shows the quality view: no tab for it here. */
+  hideQuality?: boolean;
   onTabChange?: (tab: DetailTab) => void;
   connId: string;
   project: string;
@@ -190,6 +199,20 @@ export function MRDetail({ connId, project, iid, canWrite, localRepo, onChanged,
   const [mergeOpen, setMergeOpen] = useState(false);
   const [busy, setBusy] = useState('');
   const viewed = useViewedFiles(`${connId}|${project}|${iid}`, diffs);
+  // QA links for this project: the "Kalite" tab shows only when there is one.
+  const [qaLinks, setQaLinks] = useState<QALinkHit[]>([]);
+  useEffect(() => {
+    if (hideQuality) return;
+    let alive = true;
+    qaAPI.linkLookup(connId, project).then((r) => {
+      if (!alive) return;
+      const ls = r.data ?? [];
+      const ws = useQAScopeStore.getState().workspaceId ?? null;
+      // The Hub's selected QA space first.
+      setQaLinks([...ls].sort((a, b) => Number((b.workspaceId ?? null) === ws) - Number((a.workspaceId ?? null) === ws)));
+    }).catch(() => { if (alive) setQaLinks([]); });
+    return () => { alive = false; };
+  }, [connId, project, hideQuality]);
 
   const load = useCallback(async () => {
     try {
@@ -353,12 +376,13 @@ export function MRDetail({ connId, project, iid, canWrite, localRepo, onChanged,
           {canWrite && mr.state === 'closed' && <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => void act('reopen', () => gitAPI.updateMR(connId, project, iid, { stateEvent: 'reopen' }))}>{t('mr.reopen')}</Button>}
         </div>
         <div className="flex gap-3 text-xs">
-          {(['overview', 'commits', 'pipelines', 'changes'] as const).map((x) => (
+          {([...(['overview', 'commits', 'pipelines', 'changes'] as const), ...(qaLinks.length ? (['quality'] as const) : [])] as DetailTab[]).map((x) => (
             <button key={x} type="button" onClick={() => { setTab(x); onTabChange?.(x); }} className={cn('border-b-2 pb-1', tab === x ? 'border-primary text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground')}>
               {x === 'overview' ? t('mr.tabOverview', { count: conversations.length })
                 : x === 'changes' ? t('mr.tabChanges', { count: inline.length })
                   : x === 'commits' ? (mr.commitsCount != null ? t('mr.tabCommitsN', { count: mr.commitsCount }) : t('mr.tabCommits'))
-                    : t('mr.tabPipelines', { context: pr })}
+                    : x === 'quality' ? t('mr.tabQuality')
+                      : t('mr.tabPipelines', { context: pr })}
             </button>
           ))}
         </div>
@@ -393,6 +417,8 @@ export function MRDetail({ connId, project, iid, canWrite, localRepo, onChanged,
         <div className="min-h-0 flex-1 overflow-auto p-4"><MRCommitsTab connId={connId} project={project} iid={iid} /></div>
       ) : tab === 'pipelines' ? (
         <div className="min-h-0 flex-1 overflow-auto p-4"><MRPipelinesTab connId={connId} project={project} iid={iid} pr={pr} /></div>
+      ) : tab === 'quality' ? (
+        <Suspense fallback={null}><MRQuality links={qaLinks} iid={iid} /></Suspense>
       ) : (
         <div className="flex min-h-0 flex-1">
           <MRFileTree diffs={diffs} file={file} onPick={setFile} isViewed={viewed.isViewed} viewedCount={viewed.viewedCount} onToggleViewed={viewed.toggle}

@@ -910,7 +910,9 @@
       "noTestEnv": "Yok",
       "cancel": "Vazgeç",
       "save": "Kaydet",
-      "gitProjectHint": "Tüm Git bağlantılarında aranır; bir proje seçince bağlantısı da seçilir."
+      "gitProjectHint": "Tüm Git bağlantılarında aranır; bir proje seçince bağlantısı da seçilir.",
+      "repoRules": "AI kurallarını repodan oku",
+      "repoRulesHint": ".patchman/qa.md, .github/copilot-instructions.md ve .github/instructions/*.instructions.md review kuralı; AGENTS.md, CLAUDE.md, .cursorrules konvansiyon olarak okunur. Yalnız varsayılan dala giden MR'larda, base commit'ten okunur; bir MR kendi kuralını değiştiremez (yığılmış MR'a hiç verilmez)."
     },
     "radar": {
       "title": "Radar eşikleri",
@@ -932,7 +934,7 @@
       "signalsHint": "Kapatılan sinyaller hesaplanmaz ve gösterilmez.",
       "saved": "Radar ayarları kaydedildi",
       "saveFailed": "Ayarlar kaydedilemedi",
-      "reviewGuide": "Ekip inceleme rehberi",
+      "reviewGuide": "Takım kuralları",
       "reviewGuidePlaceholder": "ör. Para her zaman decimal, asla float. payments/ altındaki her değişiklik en az major. Biçimlendirmeyi yok say.",
       "reviewGuideHint": "Ekibinin kuralları, riskli alanları ve önem politikası. Bu QA alanındaki her AI incelemesine ve düzeltme kontrolüne verilir."
     },
@@ -1102,9 +1104,10 @@
     "notPersonal": "{{projects}} üzerindeki review ve MR'ların listelenmiyor: Git bağlantısı senin hesabını değil sahibinin token'ını kullanıyor. Görmek için bu projeleri kendi bağlantınla (veya GitLab hesabınla) bağla."
   },
   "drawer": {
-    "mr": "MR",
-    "review": "AI review",
-    "tests": "Testler"
+    "summary": "Özet",
+    "findings": "Bulgular",
+    "tests": "Testler",
+    "code": "Kod"
   },
   "review": {
     "approve": "Onayla",
@@ -1302,7 +1305,8 @@
       "toolsHint": "Yalnız şu araçlara önceden izin verilir: {{tools}}. Ajan başkalarının yazdığı MR ve Jira metinlerini okur; başsız çalışırken başka hiçbir şeye izin verilmez.",
       "serverLocal": "patchman-local — bu cihaz (masaüstü uygulaması)",
       "serverRemote": "patchman — PatchMan sunucusu",
-      "serverCustom": "Diğer…"
+      "serverCustom": "Diğer…",
+      "outdated": "Bu gece koşusu eski review akışıyla kuruldu. Turlara (push başına tek kontrol) geçmek için Güncelle'ye bas."
     },
     "schedules": {
       "add": "Zamanlama ekle",
@@ -1360,7 +1364,12 @@
     "stop": "Durdur",
     "openTab": "Terminal sekmesinde aç",
     "close": "Kapat",
-    "webNote": "Tarayıcıda: komutu kopyalayıp Claude Code'da PatchMan MCP olan bir terminalde çalıştırın. Masaüstü uygulaması burada çalıştırır."
+    "webNote": "Tarayıcıda: komutu kopyalayıp Claude Code'da PatchMan MCP olan bir terminalde çalıştırın. Masaüstü uygulaması burada çalıştırır.",
+    "note": "Bu tur için not",
+    "notePlaceholder": "Bu tur için not (isteğe bağlı), ör. iade akışına dikkatli bak",
+    "noteHint": "Kontrole kaydedilir, ekip görür. Kontrol ekleyebilir, kaldıramaz.",
+    "extraTools_one": "AI kurallarından +{{count}} ek araç",
+    "extraTools_other": "AI kurallarından +{{count}} ek araç"
   },
   "verify": {
     "title": "Düzeltme kontrolü",
@@ -1394,5 +1403,279 @@
     "appliedFailed_other": "{{count}} başarısız",
     "applyFailed": "Düzeltme kontrolü uygulanamadı",
     "applyNote": "Doğrulanan bulguların GitLab tartışmaları çözülür; GitHub'da yalnızca yanıt yazılır."
+  },
+  "ball": {
+    "draft": {
+      "label": "Taslak",
+      "hint": "Yazar hâlâ üzerinde çalışıyor; taslaktan çıkana kadar yapılacak bir şey yok."
+    },
+    "author": {
+      "label": "Top yazarda",
+      "hint": "Yazarın düzeltmesi gereken bir şey var — kırmızı maddelere bak."
+    },
+    "reviewer": {
+      "label": "Top inceleyende",
+      "hint": "Bulgular karar, düzeltmeler kontrol ya da MR onay bekliyor."
+    },
+    "tests": {
+      "label": "Testte",
+      "hint": "Bağlı testlerin hepsi bu commit'te henüz koşulmadı."
+    },
+    "ready": {
+      "label": "Hazır",
+      "hint": "Ölçülen hiçbir şey kırmızı değil. Gri maddeler henüz ölçülmüyor."
+    }
+  },
+  "ai": {
+    "waiting": {
+      "label": "AI: kontrol edilmedi",
+      "hint": "Bu commit'i henüz hiçbir agent kontrol etmedi. Kimseyi bekletmez."
+    },
+    "checking": {
+      "label": "AI: kontrol ediyor…",
+      "hint": "Birinin agent'ı şu an bu commit'i kontrol ediyor."
+    },
+    "done": {
+      "label": "AI: kontrol etti",
+      "hint": "Bir agent bu commit'i kontrol etti; bulgulara insanlar karar verir."
+    }
+  },
+  "ready": {
+    "title": "Hazır mı?",
+    "note": "Kırmızı birleştirmeyi engeller. Gri, ölçülmüyor demek — asla kırmızı sayılmaz ve her zaman adıyla yazılır.",
+    "notMeasured": "ölçülmüyor",
+    "status": {
+      "green": "Birleşmeye hazır",
+      "yellow": "Hazır — bazı şeyler ölçülmüyor",
+      "red": "Hazır değil"
+    },
+    "short": {
+      "green": "Hazır",
+      "yellow": "Hazır*"
+    },
+    "redCount_one": "{{count}} kırmızı madde",
+    "redCount_other": "{{count}} kırmızı madde",
+    "item": {
+      "ai": {
+        "label": "AI tur kontrolü",
+        "checked": "Bu commit kontrol edildi",
+        "checking": "Bir agent bu commit'i kontrol ediyor",
+        "notChecked": "Bu commit'i henüz hiçbir agent kontrol etmedi"
+      },
+      "findings": {
+        "label": "Açık bulgular",
+        "none": "Yok",
+        "notFixed": "{{n}} tanesi henüz düzelmedi",
+        "posted": "{{n}} tanesi bu commit'te yayınlandı, hâlâ açık",
+        "undecided": "{{n}} tanesi karar bekliyor (doğru / yanlış, sonra yayınla)",
+        "unjudged": "Önceki turlardan {{n}} tanesi bu commit'te kontrol edilmedi"
+      },
+      "ac": {
+        "label": "Kabul kriterleri",
+        "laterPhase": "Madde bazında kapsama sonraki bir sürümde geliyor"
+      },
+      "tests": {
+        "label": "Testler",
+        "failed": "Bu commit'te {{m}} testten {{n}} tanesi kaldı",
+        "manualOnly": "Yalnız manuel testler var ({{n}}), henüz otomatik koşulmuyor",
+        "none": "Bağlı test yok",
+        "notAllRan": "Bu commit'te {{m}} testten {{n}} tanesi koşuldu",
+        "passed": "{{n}} testin hepsi bu commit'te geçti"
+      },
+      "pipeline": {
+        "label": "Pipeline",
+        "success": "Geçti",
+        "failed": "Kaldı",
+        "none": "Pipeline yok",
+        "running": "Çalışıyor ya da bekliyor"
+      },
+      "merge": {
+        "label": "Birleştirme engeli",
+        "conflict": "Birleştirme çakışması",
+        "rebase": "Rebase gerekiyor",
+        "threads": "Çözülmemiş konuşmalar",
+        "unknown": "Bilinmiyor",
+        "clear": "Yok"
+      },
+      "approval": {
+        "label": "İnsan onayı",
+        "unknown": "Bilinmiyor (onaylar okunamadı)",
+        "approved": "Yazar dışında {{n}} kişi onayladı",
+        "missing": "Yazar dışından onay yok"
+      }
+    }
+  },
+  "rounds": {
+    "title": "Turlar",
+    "round": "Tur {{n}}",
+    "current": "şimdiki",
+    "rebase": "rebase",
+    "rebaseHint": "Taban değişti (rebase ya da hedef içeri alındı): bu tur tüm MR'a karşı kontrol edildi.",
+    "empty": "Henüz tur yok.",
+    "noCheck": "Kontrol edilmedi",
+    "clean": "Kontrol edildi, sorun yok",
+    "noEvents": "Kayıtlı olay yok.",
+    "tests": "Testler {{passed}}/{{total}}",
+    "newFindings_one": "{{count}} yeni bulgu",
+    "newFindings_other": "{{count}} yeni bulgu",
+    "carriedCount_one": "{{count}} taşındı",
+    "carriedCount_other": "{{count}} taşındı",
+    "verdict": {
+      "fixed_one": "{{count}} düzeldi",
+      "fixed_other": "{{count}} düzeldi",
+      "not_fixed_one": "{{count}} düzelmedi",
+      "not_fixed_other": "{{count}} düzelmedi",
+      "partly_one": "{{count}} kısmen",
+      "partly_other": "{{count}} kısmen",
+      "obsolete_one": "{{count}} geçersiz",
+      "obsolete_other": "{{count}} geçersiz"
+    },
+    "kind": {
+      "round": "Tur kontrolü",
+      "review": "Tam review"
+    },
+    "kindRound": "Tur kontrolü",
+    "kindReview": "Tam review",
+    "event": {
+      "round_checked": "Agent kontrolü geldi",
+      "posted": "Bulgular yayınlandı",
+      "verdicts_applied": "Yanıtlar / kapatmalar gönderildi",
+      "tests_run": "Testler koşuldu",
+      "approved": "Onaylandı",
+      "merged": "Birleştirildi",
+      "round_seen": "Yeni commit görüldü"
+    },
+    "withAgent": "Bu turu agent'ıma kontrol ettir",
+    "withAgentHint": "Agent'ın (PatchMan MCP'li Claude Code) önceki turlardan açık kalan her bulguya hüküm verir ve yalnız son kontrolden bu yana değişene bakar. Bir insan karar verene kadar hiçbir şey yayınlanmaz.",
+    "thisRound": "Bu turun kontrolü",
+    "carried": "Önceki bir turdan taşındı",
+    "carriedHint": "Yayınlanmamıştı ve agent düzelmedi dedi, bu yüzden buraya taşındı: şimdiki commit'te karar verip yayınla.",
+    "carriedOn": "ileri taşındı",
+    "earlier_one": "Önceki tur ({{count}})",
+    "earlier_other": "Önceki turlar ({{count}})",
+    "queueOpen_one": "tur · {{count}} açık",
+    "queueOpen_other": "tur · {{count}} açık",
+    "queueNew": "yeni tur",
+    "checkWithAgent": "Turu agent'la kontrol et",
+    "goCheck": "Bu commit'i henüz hiçbir agent kontrol etmedi — kendininkini çalıştırmak için Bulgular'ı aç.",
+    "activateDrafts": "Test cases'te aktif et",
+    "rules": {
+      "title": "Kullanılan kurallar",
+      "none": "Kurallar kayıtlı değil (AI kurallarından önce kontrol edildi)",
+      "short": "(kısa)",
+      "truncated": "(kısaltıldı)",
+      "byAuthor": "Yazarın kendi kuralları",
+      "byAuthorHint": "Bu kontrolü MR'ın yazarı kendi kurallarıyla ya da bir tur notuyla koştu. Okumak için turu aç.",
+      "source": {
+        "patchman": "PatchMan v{{v}}",
+        "team": "Takım kuralları",
+        "personal": "Kişisel kurallar",
+        "note": "Tur notu",
+        "rule": "Takım kuralı",
+        "matched": "Eşleşen kural / skill",
+        "repo": "Repo kuralı",
+        "convention": "Repo konvansiyonu"
+      },
+      "identityUnknown": "Kendi kuralları, koşan bilinmiyor",
+      "identityUnknownHint": "Bu kontrol birinin kendi kurallarıyla ya da bir tur notuyla koştu, ama PatchMan onun MR'ın yazarı olup olmadığını bilemiyor (projeyi başkasının token'ıyla okuyor). Kuralları okumak için turu aç.",
+      "runnerRules": "Koşanın kendi takım kuralı",
+      "runnerRulesHint": "Bu kontrol, onu koşan kişinin kendisinin kaydettiği bir takım kuralını kullandı. Okumak için turu aç.",
+      "byRunnerHint": "Bu kontrolü koşan kişi kaydetti"
+    }
+  },
+  "quality": {
+    "space": "QA alanı",
+    "teamSpace": "Takım alanı {{n}}",
+    "personal": "Kişisel"
+  },
+  "rules": {
+    "title": "AI kuralları",
+    "intro": "Agent'ın bir MR'ı kontrol ederken aldığı talimatlar: PatchMan QA yöntemi, ekibinin kuralları (yukarıdaki radar ayarları) ve senin kuralların. Her kontrol hangi kuralları aldığını kaydeder; ekip bir bulgunun neden geldiğini görebilir.",
+    "method": {
+      "title": "PatchMan QA yöntemi",
+      "hint": "Her kontrolde her agent'a verilir. Ekibin ve sen üstüne ekleyebilirsiniz, kapatamazsınız.",
+      "show": "Göster",
+      "hide": "Gizle",
+      "safety": "Güvenlik (her zaman geçerli)"
+    },
+    "personal": {
+      "title": "Kendi kuralların",
+      "placeholder": "ör. Yeni sorgularda SQL index'lerine bak. Bulguları Türkçe yaz. Kütüphane dokümanı için context7 aracını kullan.",
+      "hint": "Yalnız senin agent'ının yaptığı kontrollerde geçerli. Kontrol ekleyebilir, çıtayı yükseltebilir; hiçbir kontrolü kaldıramaz. Metni her kontrolde saklanır ve ekip okuyabilir."
+    },
+    "tools": {
+      "title": "Agent'ın için ek araçlar",
+      "placeholder": "mcp__context7__get-library-docs",
+      "add": "Ekle",
+      "remove": "Kaldır",
+      "hint": "Agent'ı elle başlattığında kullanabileceği ek araçlar (gece koşusunda asla): Skill, Read, Grep, Glob, okuyan bir PatchMan aracı ya da başka bir MCP sunucusunun aracı (mcp__<sunucu>__<araç>). PatchMan başka sunucunun aracının ne yaptığını denetleyemez — yalnız okuyan araçları ekle, gönderen ya da yazanları asla. En fazla {{max}}."
+    },
+    "saved": "AI kuralları kaydedildi",
+    "saveFailed": "AI kuralları kaydedilemedi",
+    "kind": {
+      "rule": "Kural",
+      "skill": "Skill"
+    },
+    "kindHint": {
+      "rule": "Kısa bir talimat. Dosya yolu ya da Jira projesi yoksa alanın her kontrolüne gider.",
+      "skill": "Açıklaması olan daha uzun bir yöntem. Yolları / Jira projeleri MR'la eşleşirse tam metin gider; yoksa yalnız listelenir, agent ilgiliyse okur."
+    },
+    "team": {
+      "title": "Takım kuralları ve skill'ler",
+      "hint": "Bu QA alanının MR'larını kontrol eden her agent'a, PatchMan yönteminin üstüne verilir. Ne zaman uygulanacağını yollar ve Jira projeleri belirler; her kayıt, kontrollerin kaydettiği yeni bir sürümdür.",
+      "add": "Ekle",
+      "empty": "Henüz takım kuralı ya da skill yok. Ekle ya da bir SKILL.md yapıştır.",
+      "enabled": "Açık",
+      "always": "Her zaman",
+      "skillListed": "Listelenir; ilgiliyse okunur",
+      "whenPaths": "dosyalar: {{paths}}",
+      "whenJira": "Jira: {{keys}}",
+      "whenLink": "yalnız {{link}}",
+      "newTitle": "Yeni takım kuralı ya da skill",
+      "editTitle": "Takım kuralını ya da skill'i düzenle",
+      "dialogHint": "Bir SKILL.md yapıştırırsan ad, açıklama ve yollar front matter'dan dolar.",
+      "kind": "Tür",
+      "name": "Ad",
+      "namePlaceholder": "ör. Ödeme review'u",
+      "description": "Açıklama",
+      "descriptionPlaceholder": "Ne zaman ilgili, tek satır (agent buna bakarak karar verir)",
+      "body": "Metin",
+      "bodyPlaceholder": "Agent neyi, nasıl kontrol etsin. Markdown olur.",
+      "skillMd": "SKILL.md",
+      "fromFrontmatter": "Front matter'dan",
+      "appliesTo": "Dosyalar (glob)",
+      "jiraProjects": "Jira projeleri",
+      "filtersHint": "Boş = filtre yok. İkisi de doluysa ikisi de eşleşmeli. *.sql her klasörde eşleşir; ** klasörleri aşar.",
+      "link": "Proje",
+      "allLinks": "Bu alanın tüm projeleri",
+      "cancel": "Vazgeç",
+      "saveFailed": "Kural kaydedilemedi",
+      "deleteTitle": "\"{{name}}\" silinsin mi?",
+      "deleteHint": "Onu kullanmış kontroller kaydında adını tutar.",
+      "updated": "{{who}}, {{when}}"
+    },
+    "preview": {
+      "open": "Önizle",
+      "title": "Agent ne alırdı?",
+      "hint": "Bir MR seç: agent'ına şu an verilecek kuralları, değişen dosyalarına ve Jira işine göre eşleşmiş halde görürsün. Hiçbir şey kaydedilmez.",
+      "link": "Proje",
+      "iid": "MR / PR numarası",
+      "run": "Göster",
+      "failed": "MR okunamadı",
+      "summary": "{{chars}} karakter kural · {{paths}} değişen dosya · repo dosyaları {{sha}} commit'inden okundu",
+      "short": "(PatchMan yöntemi kısa haliyle)",
+      "repoFiles": "Repo dosyaları (hedef dal)",
+      "noRepoFiles": "Bulunamadı (ya da bu projede kapalı).",
+      "convention": "konvansiyon",
+      "reviewRule": "review kuralı",
+      "matched": "Bu MR'a eşleşenler",
+      "team": "Takım kuralları",
+      "space": "Her zaman geçerli takım kuralları",
+      "repo": "Repo review kuralları",
+      "conventions": "Repo konvansiyonları",
+      "conventionsHint": "Agent kodu bunlara göre değerlendirir; bunlar ona talimat vermez.",
+      "other": "Diğer takım skill'leri",
+      "otherHint": "Eşleşmedi: adıyla listelenir; agent ilgiliyse okur."
+    }
   }
 }

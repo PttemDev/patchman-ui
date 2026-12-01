@@ -887,6 +887,8 @@ export interface TestPlan {
 export interface TestRun {
   id: string;
   testPlanId: string;
+  /** MR test runs: the commit (round) that was tested. */
+  headSha?: string;
   // Set (and testPlanId empty) for a folder "Run all".
   testFolderId?: string;
   environment: string;
@@ -1785,6 +1787,8 @@ export interface QAProjectLink {
   /** Regex for issue keys; "" = PROJECT-123. */
   keyPattern: string;
   testEnvironmentId: string;
+  /** Read review rules / conventions from the target branch for the AI; null = on. */
+  repoRules?: boolean | null;
   /** The caller's own connections for this link ("" / absent = the link's). */
   myGitConnectionId?: string;
   myJiraConnectionId?: string;
@@ -1870,6 +1874,131 @@ export interface QARadarMR {
   openFindings?: number;
   /** The fix check at this head, if one was submitted. */
   verifyId?: string;
+  /** "Hazır mı?" + "Top kimde?" at the head (QA_MR_LOOP_RFC Q1.b). */
+  readiness?: QAReadiness;
+}
+
+export type QAReadinessState = 'green' | 'red' | 'gray';
+export type QABall = 'draft' | 'author' | 'reviewer' | 'tests' | 'ready';
+export type QAAIBadge = 'waiting' | 'checking' | 'done';
+
+/** One row of "Hazır mı?": a reason code the UI translates, with counts. */
+export interface QAReadinessItem {
+  key: 'ai' | 'findings' | 'ac' | 'tests' | 'pipeline' | 'merge' | 'approval';
+  state: QAReadinessState;
+  code: string;
+  n?: number;
+  m?: number;
+}
+
+export interface QAReadiness {
+  status: 'green' | 'yellow' | 'red';
+  ball: QABall;
+  ai: QAAIBadge;
+  items: QAReadinessItem[];
+}
+
+export interface QAMREvent {
+  id: string;
+  kind: 'round_checked' | 'posted' | 'verdicts_applied' | 'tests_run' | 'approved' | 'merged' | 'round_seen';
+  sha: string;
+  userId?: string;
+  agent?: string;
+  detail?: string;
+  at: string;
+}
+
+/** The rules an agent was given when it claimed a check (QA_AGENT_RULES_PLAN
+ * Q1.d-1). Personal rules and the run note keep their text so the team can
+ * read what shaped the check; null = the check predates AI rules. */
+export interface QARulesLayer {
+  source: 'patchman' | 'team' | 'rule' | 'matched' | 'repo' | 'convention' | 'personal' | 'note';
+  name?: string;
+  ref?: string;
+  version?: number;
+  chars: number;
+  short?: boolean;
+  truncated?: boolean;
+  text?: string;
+  /** A team rule the person running the check saved themself (text kept). */
+  byRunner?: boolean;
+}
+export interface QARulesRecord {
+  byAuthor?: boolean;
+  /** Own rules / a note were given but the runner's Git identity is unknown. */
+  identityUnknown?: boolean;
+  /** A team rule the runner saved themself was used. */
+  runnerRules?: boolean;
+  layers: QARulesLayer[];
+}
+
+/** A team rule or skill of a QA space (QA_AGENT_RULES_PLAN Q1.d-2). */
+export interface QARule {
+  id: string;
+  userId: string;
+  workspaceId?: string;
+  linkId: string;
+  kind: 'rule' | 'skill';
+  name: string;
+  description: string;
+  body: string;
+  appliesTo: string;
+  jiraProjects: string;
+  enabled: boolean;
+  version: number;
+  updatedBy: string;
+  /** Who saved it last (list only). */
+  updatedByName?: string;
+  updatedAt: string;
+}
+
+export interface QARuleDoc { id?: string; name: string; ref?: string; text?: string; description?: string }
+
+/** What the caller's agent would be given for one MR now. */
+export interface QAEffectiveRules {
+  skill: { version: number; short: boolean; text: string };
+  teamGuide: string;
+  matchedRules: QARuleDoc[];
+  spaceRules: QARuleDoc[];
+  repoRules: QARuleDoc[];
+  conventions: QARuleDoc[];
+  otherSkills: QARuleDoc[];
+  personalRules: string;
+  runNote: string;
+  safety: string;
+  rulesNotes: string[];
+  rulesUsed: QARulesRecord;
+  repoFiles: { path: string; convention: boolean; applyTo?: string[] }[];
+  paths: number;
+  baseSha: string;
+}
+
+/** The caller's own rules for their CR + QA agent, plus PatchMan's method. */
+export interface QAMyRules {
+  body: string;
+  extraTools: string[];
+  updatedAt?: string;
+  skill: { version: number; text: string; safety: string };
+  caps: { personal: number; note: number; team: number; extraTools: number };
+}
+
+/** One push of an MR and what happened at that commit. */
+export interface QARound {
+  n: number;
+  sha: string;
+  at: string;
+  rebase?: boolean;
+  current?: boolean;
+  check?: { id: string; kind: 'round' | 'review'; status: QAReview['status']; agent: string; model: string; at: string; new: Record<string, number>; carried: number; summary: string; rules?: QARulesRecord | null } | null;
+  verify?: { id: string; status: QAVerification['status']; verdicts: Record<string, number>; applied: number; at: string; rules?: QARulesRecord | null } | null;
+  tests?: { runId: string; passed: number; failed: number; at: string } | null;
+  events: QAMREvent[];
+}
+
+export interface QATimeline {
+  mr: QARadarMR;
+  rounds: QARound[];
+  source: 'versions' | 'rows';
 }
 
 /** The MR fields the MR side panel needs. */
@@ -1951,11 +2080,17 @@ export interface QAReviewFinding {
   verifiedSha?: string;
   /** The thread was resolved from PatchMan after a verified fix. */
   resolved?: boolean;
+  /** Carried from an earlier round ("<reviewId>/<id>"), judged not fixed there. */
+  carriedFrom?: string;
+  /** This finding was carried into a later round (its copy). */
+  carriedTo?: string;
 }
 
 export type QAVerdict = 'fixed' | 'not_fixed' | 'partly' | 'obsolete';
 
 export interface QAFindingVerdict {
+  /** The review the finding belongs to (absent on checks made before multi-review fix checks). */
+  reviewId?: string;
   findingId: string;
   verdict: QAVerdict;
   evidence: string;
@@ -1996,6 +2131,8 @@ export interface QAReview {
   title: string;
   webUrl: string;
   status: 'claimed' | 'draft' | 'posted' | 'discarded' | 'stale';
+  /** round = a round check (verdicts + new changes); absent = a full review. */
+  kind?: 'round' | '';
   claimedBy: string;
   agent: string;
   model: string;
@@ -2082,8 +2219,8 @@ export interface QAQueueItem {
   webUrl: string;
   reason: 'reviewer' | 'mine' | 'open';
   claimedBy?: string;
-  /** review = no AI review at head; verify = posted findings got new commits. */
-  kind?: 'review' | 'verify';
+  /** round = a new commit to check (rounds=1); review = no AI review at head; verify = posted findings got new commits. */
+  kind?: 'round' | 'review' | 'verify';
   openFindings?: number;
 }
 

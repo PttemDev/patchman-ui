@@ -144,6 +144,7 @@ Every connection uses the same model: credentials are stored encrypted, and the 
 
 ### QA and performance
 - CR + QA Hub: link a Git project to Jira (Cloud or Data Center), watch merge requests on the MR Radar and in an Inbox, have your own AI agent review them over MCP (or check whether earlier findings were fixed), draft test cases from the acceptance criteria, run tests on a schedule, and post reports to Slack or Microsoft Teams. A GitLab webhook keeps it up to date.
+- MRs round by round: every push is a round, the agent gives a verdict on every open finding and reviews only what changed, and an MR page shows whose turn it is, a "Ready to merge?" checklist, findings and tests. AI rules give every check PatchMan's QA method plus your own, your team's and the repository's rules and skills.
 - Test cases with request, check (status, body, JSON path, header, response time), extract and wait steps.
 - Nested folders, running a whole folder, run history, test planning and JUnit import.
 - Load tests with five profiles, thresholds and live results.
@@ -474,6 +475,8 @@ Re-checked for 1.74.1 (November 2026): `npm run build` and `npm run check:i18n` 
 Re-checked for 1.78.5 (November 2026): `npm run build`, `npm run check:i18n`, `cargo check` and `cargo test` (desktop shell) pass; the changes since 1.74.1 (1.75.0 to 1.78.5) were scanned for secrets, internal hostnames and personal names. The public GitLab webhook checks its secret token in constant time. Pre-approved agent tools are limited to the six CR + QA tools.
 
 Re-checked for 1.79.1 (November 2026): `npm run build` and `npm run check:i18n` pass; the changes since 1.79.0 were scanned for secrets, internal hostnames and personal names.
+
+Re-checked for 1.81.0 (December 2026): `npm run build`, `npm run check:i18n` and `cargo check` (desktop shell) pass; the changes since 1.79.1 (1.80.0 and 1.81.0) were scanned for secrets, internal hostnames and personal names. Pre-approved agent tools are the CR + QA tools plus the read-only `qa_rules`. Extra tools a person adds for runs they start by hand are limited to local reading built-ins (Skill, Read, Grep, Glob) and read-only PatchMan tools; another MCP server's tools can't be checked, so add only ones that read. The night run never gets extra tools.
 
 Dependency notes: `xlsx` is installed from the SheetJS CDN (`0.20.3`) because newer releases are not published to npm, and `package.json` uses `overrides` to pin patched versions of `lodash-es`, `dompurify` and `nanoid`.
 

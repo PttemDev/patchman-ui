@@ -27,7 +27,11 @@ function errText(e: unknown, fallback: string) {
 // Fix check (CR_QA_P4_RFC §1): after findings were posted and new commits
 // came in, your agent says per finding whether it was fixed. You then
 // resolve the verified threads / reply on the open ones under your name.
-export function VerifyPanel({ mr, reviews, onChanged }: { mr: QAMRRef; reviews: QAReview[]; onChanged: () => void }) {
+export function VerifyPanel({ mr, reviews, onChanged, autoStart, showAgent = true }: {
+  mr: QAMRRef; reviews: QAReview[]; onChanged: () => void; autoStart?: string;
+  /** false: the round card above runs the agent (rounds check fixes too). */
+  showAgent?: boolean;
+}) {
   const { t } = useTranslation('qa');
   const { toast } = useToast();
   const age = useAge();
@@ -45,10 +49,11 @@ export function VerifyPanel({ mr, reviews, onChanged }: { mr: QAMRRef; reviews: 
   // Reload with the reviews (the panel's Refresh, posts, decisions).
   useEffect(() => { void load(); }, [load, reviews]);
 
-  // Findings by id across the MR's reviews (verdicts point at them).
+  // Findings by "<reviewId>/<id>" across the MR's reviews: finding ids are
+  // only unique within one review, and one fix check covers every review.
   const byId = useMemo(() => {
     const m = new Map<string, QAReviewFinding>();
-    for (const r of reviews) for (const f of r.findings) m.set(f.id, f);
+    for (const r of reviews) for (const f of r.findings) m.set(`${r.id}/${f.id}`, f);
     return m;
   }, [reviews]);
   const openOlder = useMemo(
@@ -104,10 +109,11 @@ export function VerifyPanel({ mr, reviews, onChanged }: { mr: QAMRRef; reviews: 
           {atHead?.status === 'claimed' && (
             <div className="flex items-center gap-2 rounded-md border border-sky-500/30 bg-sky-500/5 px-3 py-2 text-xs"><Loader2 className="h-3.5 w-3.5 animate-spin text-sky-500" />{t('verify.inProgress', { when: age(atHead.updatedAt) })}</div>
           )}
-          <AgentRunCard
+          {showAgent && <AgentRunCard
             runKey={`verify:${mr.linkId}:${mr.iid}`}
             prompt={verifyPrompt(mr.linkId, mr.iid, mrLabel(mr))}
             tools={VERIFY_TOOLS}
+            noteable
             title={t('verify.withAgent')}
             hint={t('verify.withAgentHint')}
             doneCheck={async () => {
@@ -115,7 +121,8 @@ export function VerifyPanel({ mr, reviews, onChanged }: { mr: QAMRRef; reviews: 
               return res.data.some((v) => v.headSha === mr.headSha && v.status !== 'claimed');
             }}
             onDone={() => { void load(); onChanged(); }}
-          />
+            autoStart={autoStart}
+          />}
         </>
       )}
 
@@ -124,7 +131,7 @@ export function VerifyPanel({ mr, reviews, onChanged }: { mr: QAMRRef; reviews: 
           {done.summary && <p className="whitespace-pre-wrap text-xs text-foreground/90">{done.summary}</p>}
           <div className="space-y-1.5">
             {done.verdicts.map((v) => {
-              const f = byId.get(v.findingId);
+              const f = byId.get(v.findingId.includes('/') ? v.findingId : `${v.reviewId || done.reviewId}/${v.findingId}`);
               return (
                 <div key={v.findingId} className="rounded-lg border bg-background/60 p-2.5">
                   <div className="flex flex-wrap items-center gap-2">

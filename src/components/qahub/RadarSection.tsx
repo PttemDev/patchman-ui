@@ -12,7 +12,9 @@ import { qaAPI } from '@/services/api';
 import { useGitConnectionStore } from '@/stores/gitConnectionStore';
 import { MRDetail } from '@/components/git/GitMRPanel';
 import type { QAMRRef, QARadarLink, QARadarMR, QARadarResult, QASignalKind } from '@/types';
-import { ReviewPanel } from './ReviewPanel';
+import { ReviewPanel, type QAAutoRun } from './ReviewPanel';
+import { BallBadge, MRSummary, ReadyChip } from './MRSummary';
+import { roundOf, useMRTimeline } from './mrTimeline';
 import { MRTestsPanel } from './MRTestsPanel';
 import { SIGNAL_META, SIGNAL_KINDS, boardColumn, mrLabel, pipelineTone, useAge, type BoardColumn } from './qaRadarUtil';
 import type { QASection } from './sections';
@@ -246,9 +248,9 @@ export function RadarSection({ onNavigate }: { onNavigate?: (s: QASection) => vo
                       <div className="min-w-0">
                         <div className="line-clamp-2 font-medium">{m.title}</div>
                         <div className="truncate font-mono text-[10px] text-muted-foreground">{mrLabel(m)} · {m.sourceBranch} → {m.targetBranch}</div>
-                        {(m.signals.length > 0 || m.review) && (
+                        {(m.signals.length > 0 || m.readiness) && (
                           <div className="mt-1 flex flex-wrap gap-1">
-                            {m.review && <ReviewChip review={m.review} />}
+                            {m.readiness && <><BallBadge ball={m.readiness.ball} /><ReadyChip r={m.readiness} /></>}
                             {m.signals.map((s) => <SignalChip key={s.kind} kind={s.kind} reason={s.reason} />)}
                           </div>
                         )}
@@ -291,23 +293,24 @@ export function RadarSection({ onNavigate }: { onNavigate?: (s: QASection) => vo
   );
 }
 
-const COLUMNS: BoardColumn[] = ['review', 'stuck', 'ready', 'draft'];
+// Board columns are "Top kimde?" (QA_MR_LOOP_RFC Q1.b): one rule everywhere.
+const COLUMNS: BoardColumn[] = ['author', 'reviewer', 'tests', 'ready', 'draft'];
 
-export type DrawerTab = 'mr' | 'review' | 'tests';
-const DRAWER_TABS: DrawerTab[] = ['mr', 'review', 'tests'];
+export type DrawerTab = 'summary' | 'findings' | 'tests' | 'code';
+const DRAWER_TABS: DrawerTab[] = ['summary', 'findings', 'tests', 'code'];
 
 function Board({ rows, onOpen }: { rows: QARadarMR[]; onOpen: (m: QARadarMR) => void }) {
   const { t } = useTranslation('qa');
   const age = useAge();
   return (
-    <div className="grid gap-3 @3xl:grid-cols-2 @6xl:grid-cols-4">
+    <div className="grid gap-3 @3xl:grid-cols-3 @6xl:grid-cols-5">
       {COLUMNS.map((col) => {
         const items = rows.filter((m) => boardColumn(m) === col);
         return (
           <div key={col} className="flex min-h-[120px] flex-col rounded-xl border bg-muted/20">
             <div className="flex items-center gap-2 border-b px-3 py-2 text-xs font-semibold">
-              {col === 'ready' ? <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" /> : col === 'stuck' ? <AlertTriangle className="h-3.5 w-3.5 text-red-500" /> : <CircleDashed className="h-3.5 w-3.5 text-muted-foreground" />}
-              {t(`radar.column.${col}`)}
+              {col === 'ready' ? <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" /> : col === 'author' ? <AlertTriangle className="h-3.5 w-3.5 text-orange-500" /> : <CircleDashed className="h-3.5 w-3.5 text-muted-foreground" />}
+              <span title={t(`ball.${col}.hint`)}>{t(`ball.${col}.label`)}</span>
               <span className="ml-auto tabular-nums text-muted-foreground">{items.length}</span>
             </div>
             <div className="flex flex-col gap-2 p-2">
@@ -318,8 +321,9 @@ function Board({ rows, onOpen }: { rows: QARadarMR[]; onOpen: (m: QARadarMR) => 
                     <span className="truncate font-mono">{mrLabel(m)}</span>
                     <span className="ml-auto whitespace-nowrap">{age(m.updatedAt)}</span>
                   </div>
-                  {(m.signals.length > 0 || m.jiraKey) && (
+                  {(m.signals.length > 0 || m.jiraKey || m.readiness) && (
                     <div className="mt-1.5 flex flex-wrap gap-1">
+                      {m.readiness && <ReadyChip r={m.readiness} />}
                       {m.jiraKey && <span className="rounded bg-muted px-1 font-mono text-[10px]">{m.jiraKey}{m.jira?.status ? ` · ${m.jira.status}` : ''}</span>}
                       {m.signals.filter((s) => s.kind !== 'stuck').map((s) => <SignalChip key={s.kind} kind={s.kind} reason={s.reason} />)}
                     </div>
@@ -334,16 +338,27 @@ function Board({ rows, onOpen }: { rows: QARadarMR[]; onOpen: (m: QARadarMR) => 
   );
 }
 
-/** Side panel: the Git tool's MR detail, the AI review and (P2) tests. */
-export function MRDrawer({ mr, onClose, onChanged, initialTab = 'mr' }: { mr: QAMRRef; onClose: () => void; onChanged: () => void; initialTab?: DrawerTab }) {
+/** The MR page (QA_MR_LOOP_RFC Q1.b): Özet · Bulgular · Testler · Kod. */
+export function MRDrawer({ mr, onClose, onChanged, initialTab = 'summary', autoRun }: {
+  mr: QAMRRef; onClose: () => void; onChanged: () => void; initialTab?: DrawerTab;
+  /** Start that agent run as the drawer opens (once per opening). */
+  autoRun?: QAAutoRun['kind'];
+}) {
   const { t } = useTranslation('qa');
   const conn = useGitConnectionStore((s) => s.connections.find((c) => c.id === mr.gitConnectionId));
   const [tab, setTab] = useState<DrawerTab>(initialTab);
+  // One token per opening: the agent starts at most once for this click.
+  const [auto] = useState(() => (autoRun ? { kind: autoRun, token: `${autoRun}:${mr.linkId}:${mr.iid}:${Date.now()}` } : undefined));
+  const tl = useMRTimeline(mr);
+  const { reload } = tl;
+  // Back on the summary: show what changed meanwhile (a check, a post, a run).
+  useEffect(() => { if (tab === 'summary') void reload(); }, [tab, reload]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
+  const ball = tl.timeline?.mr.readiness?.ball;
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
       <button type="button" aria-label={t('radar.close')} className="absolute inset-0 bg-black/40" onClick={onClose} />
@@ -352,6 +367,7 @@ export function MRDrawer({ mr, onClose, onChanged, initialTab = 'mr' }: { mr: QA
           <GitPullRequest className="h-4 w-4 text-emerald-500" />
           <span className="font-mono text-xs text-muted-foreground">{mrLabel(mr)}</span>
           <span className="min-w-0 flex-1 truncate text-sm font-medium">{mr.title}</span>
+          {ball && <BallBadge ball={ball} />}
           <div className="flex rounded-md border p-0.5">
             {DRAWER_TABS.map((k) => (
               <Button key={k} variant="ghost" size="sm" aria-pressed={tab === k} onClick={() => setTab(k)}
@@ -362,7 +378,10 @@ export function MRDrawer({ mr, onClose, onChanged, initialTab = 'mr' }: { mr: QA
           <Button variant="ghost" size="icon" className="h-7 w-7" onClick={onClose} aria-label={t('radar.close')}><X className="h-4 w-4" /></Button>
         </div>
         <div className="flex min-h-0 flex-1 overflow-hidden">
-          {tab === 'mr' && (
+          {tab === 'summary' && <div className="min-h-0 flex-1 overflow-y-auto"><MRSummary timeline={tl.timeline} error={tl.error} loading={tl.loading} onReload={() => void reload()} onGoFindings={() => setTab('findings')} /></div>}
+          {tab === 'findings' && <div className="min-h-0 flex-1 overflow-y-auto"><ReviewPanel mr={mr} autoRun={auto} /></div>}
+          {tab === 'tests' && <div className="min-h-0 flex-1 overflow-y-auto"><MRTestsPanel mr={mr} roundOf={(sha) => roundOf(tl.timeline, sha)} /></div>}
+          {tab === 'code' && (
             <MRDetail
               connId={mr.gitConnectionId}
               project={mr.project}
@@ -370,10 +389,9 @@ export function MRDrawer({ mr, onClose, onChanged, initialTab = 'mr' }: { mr: QA
               provider={mr.provider}
               canWrite={!!conn && (!conn.shared || conn.grantRole === 'write')}
               onChanged={onChanged}
+              hideQuality
             />
           )}
-          {tab === 'review' && <div className="min-h-0 flex-1 overflow-y-auto"><ReviewPanel mr={mr} /></div>}
-          {tab === 'tests' && <div className="min-h-0 flex-1 overflow-y-auto"><MRTestsPanel mr={mr} /></div>}
         </div>
       </div>
     </div>
