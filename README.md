@@ -478,6 +478,8 @@ Re-checked for 1.79.1 (November 2026): `npm run build` and `npm run check:i18n` 
 
 Re-checked for 1.81.0 (December 2026): `npm run build`, `npm run check:i18n` and `cargo check` (desktop shell) pass; the changes since 1.79.1 (1.80.0 and 1.81.0) were scanned for secrets, internal hostnames and personal names. Pre-approved agent tools are the CR + QA tools plus the read-only `qa_rules`. Extra tools a person adds for runs they start by hand are limited to local reading built-ins (Skill, Read, Grep, Glob) and read-only PatchMan tools; another MCP server's tools can't be checked, so add only ones that read. The night run never gets extra tools.
 
+Re-checked for 1.81.1 (December 2026): `npm run build` and `npm run check:i18n` pass; the changes since 1.81.0 (the Mongo query builder) were scanned for secrets, internal hostnames and personal names.
+
 Dependency notes: `xlsx` is installed from the SheetJS CDN (`0.20.3`) because newer releases are not published to npm, and `package.json` uses `overrides` to pin patched versions of `lodash-es`, `dompurify` and `nanoid`.
 
 These checks are a point-in-time snapshot, not a security audit. Run `npm audit` regularly. To report a vulnerability, see [SECURITY.md](SECURITY.md).

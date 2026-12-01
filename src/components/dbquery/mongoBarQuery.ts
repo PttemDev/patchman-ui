@@ -148,7 +148,9 @@ export function parseFind(q: string): { target: MongoTargetRef; bar: MongoBarSta
 // ── Filter builder ──────────────────────────────────────────────────────────
 // Rows of field / operator / value compiled to a filter document (AND).
 // Values follow the field's sampled type: numbers stay numbers, dates become
-// {$date}, 24-hex ids {$oid}.
+// {$date}, ids {$oid} only when the field holds objectIds (a string field
+// keeps hex ids as strings), and a field whose documents disagree on the
+// type matches every type the value can be.
 
 export type CondOp = 'eq' | 'ne' | 'gt' | 'gte' | 'lt' | 'lte' | 'in' | 'nin' | 'contains' | 'startsWith' | 'exists' | 'notExists' | 'isNull';
 export interface Cond { field: string; op: CondOp; value: string }
@@ -161,23 +163,69 @@ const quote = (s: string) => `'${s.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'
 const keyOf = (f: string) => (KEY_IDENT.test(f) ? f : quote(f));
 const reEscape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-export function literal(raw: string, type?: string): string {
-  const v = raw.trim();
-  const t = (type ?? '').toLowerCase();
-  if (v === 'null') return 'null';
-  if (t === 'bool' || t === 'boolean') return /^(true|1|yes)$/i.test(v) ? 'true' : 'false';
-  if (/^(int|long|double|decimal|number)/.test(t) && v !== '' && !Number.isNaN(Number(v))) return String(Number(v));
-  if (/date/.test(t) && !Number.isNaN(Date.parse(v))) return `{ $date: ${quote(new Date(v).toISOString())} }`;
-  if (/objectid/.test(t) || /^[0-9a-f]{24}$/i.test(v)) return `{ $oid: ${quote(v)} }`;
-  // Unknown or mixed types: go by what the value looks like, unless the
-  // field is known to hold strings.
-  if (t !== 'string') {
-    if (/^-?\d+(\.\d+)?$/.test(v)) return v;
-    if (/^(true|false)$/.test(v)) return v;
-    if (/^\d{4}-\d{2}-\d{2}([T ][\d:.]+Z?)?$/.test(v) && !Number.isNaN(Date.parse(v))) return `{ $date: ${quote(new Date(v).toISOString())} }`;
+// Splits a sampled type like `int|string` or `array<int|string>` into the
+// value types a condition can meet. Arrays count as their elements (Mongo
+// matches `{ tags: 'x' }` against an element). Empty = unknown.
+export function valueTypes(type?: string): Set<string> {
+  const out = new Set<string>();
+  const parts: string[] = [];
+  const t = (type ?? '').trim().toLowerCase();
+  let depth = 0;
+  let start = 0;
+  for (let i = 0; i < t.length; i++) {
+    if (t[i] === '<') depth++;
+    else if (t[i] === '>') depth--;
+    else if (t[i] === '|' && depth === 0) { parts.push(t.slice(start, i)); start = i + 1; }
   }
-  return quote(v);
+  parts.push(t.slice(start));
+  for (const p of parts.map((x) => x.trim()).filter(Boolean)) {
+    const arr = p.match(/^array<(.+)>$/);
+    if (arr) valueTypes(arr[1]).forEach((x) => out.add(x));
+    else if (p !== 'array' && p !== 'mixed' && p !== 'null' && p !== 'object') out.add(p === 'boolean' ? 'bool' : p);
+  }
+  return out;
 }
+
+const NUMERIC = /^(int|long|double|decimal|number)/;
+const UUID_RE = /^[0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12}$/i;
+const dateLit = (v: string) => `{ $date: ${quote(new Date(v).toISOString())} }`;
+// Past 2^53 a JS number loses digits: big integers stay exact.
+const numLit = (v: string) => (/^-?\d{16,}$/.test(v) ? `NumberLong('${v}')` : String(Number(v)));
+
+/**
+ * The shell literals a typed value can stand for, given the field's sampled
+ * type. A field whose documents disagree (`int|string`) gives one literal per
+ * type, so `123` finds both 123 and '123'. Strings come last.
+ */
+export function literals(raw: string, type?: string): string[] {
+  const v = raw.trim();
+  if (v === 'null') return ['null'];
+  const ts = valueTypes(type);
+  if (ts.size === 0) {
+    // Unknown or mixed type: go by what the value looks like.
+    if (/^-?\d+(\.\d+)?$/.test(v)) return [numLit(v)];
+    if (/^(true|false)$/.test(v)) return [v];
+    if (/^[0-9a-f]{24}$/i.test(v)) return [`{ $oid: ${quote(v)} }`];
+    if (/^\d{4}-\d{2}-\d{2}([T ][\d:.]+Z?)?$/.test(v) && !Number.isNaN(Date.parse(v))) return [dateLit(v)];
+    return [quote(v)];
+  }
+  const out: string[] = [];
+  if ([...ts].some((x) => NUMERIC.test(x)) && /^-?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(v)) out.push(numLit(v));
+  if (ts.has('bool')) {
+    if (/^(true|false)$/i.test(v)) out.push(v.toLowerCase());
+    else if (ts.size === 1 && /^(1|0|yes|no)$/i.test(v)) out.push(/^(1|yes)$/i.test(v) ? 'true' : 'false');
+  }
+  if (ts.has('date') && v !== '' && !Number.isNaN(Date.parse(v))) out.push(dateLit(v));
+  if (ts.has('objectid') && /^[0-9a-f]{24}$/i.test(v)) out.push(`{ $oid: ${quote(v)} }`);
+  if (ts.has('uuid') && UUID_RE.test(v)) out.push(`UUID(${quote(v)})`);
+  // A string field, or a value none of the sampled types can hold (it then
+  // matches nothing, which is the honest answer).
+  if (ts.has('string') || out.length === 0) out.push(quote(v));
+  return [...new Set(out)];
+}
+
+/** The most specific literal for a value. */
+export const literal = (raw: string, type?: string) => literals(raw, type)[0];
 
 export function compileConds(conds: Cond[], types: Record<string, string>): string {
   const byField = new Map<string, string[]>();
@@ -185,12 +233,13 @@ export function compileConds(conds: Cond[], types: Record<string, string>): stri
     const f = c.field.trim();
     if (!f) continue;
     const ty = types[f];
-    const list = c.value.split(',').map((x) => literal(x, ty)).join(', ');
+    const one = literals(c.value, ty);
+    const list = c.value.split(',').filter((x) => x.trim() !== '').flatMap((x) => literals(x, ty)).join(', ');
     let part: string;
     switch (c.op) {
-      case 'eq': part = `$eq: ${literal(c.value, ty)}`; break;
-      case 'ne': part = `$ne: ${literal(c.value, ty)}`; break;
-      case 'gt': case 'gte': case 'lt': case 'lte': part = `$${c.op}: ${literal(c.value, ty)}`; break;
+      case 'eq': part = one.length > 1 ? `$in: [${one.join(', ')}]` : `$eq: ${one[0]}`; break;
+      case 'ne': part = one.length > 1 ? `$nin: [${one.join(', ')}]` : `$ne: ${one[0]}`; break;
+      case 'gt': case 'gte': case 'lt': case 'lte': part = `$${c.op}: ${one[0]}`; break;
       case 'in': part = `$in: [${list}]`; break;
       case 'nin': part = `$nin: [${list}]`; break;
       case 'contains': part = `$regex: ${quote(reEscape(c.value.trim()))}, $options: 'i'`; break;

@@ -1116,6 +1116,9 @@ export interface DBSchemaTable {
   foreignKeys?: DBForeignKey[];
   /** Mongo-only: one sampled document used to seed JSON intellisense. */
   sample?: Record<string, unknown>;
+  /** Mongo-only: every sampled path, nested ones dotted (`address.city`),
+   * typed by what the sample held (`int|string` when documents differ). */
+  fields?: DBSchemaColumn[];
 }
 
 export interface DBSchema {

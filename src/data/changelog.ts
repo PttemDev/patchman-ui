@@ -7,6 +7,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.81.1',
+    date: '2026-12-01',
+    title: 'Fix: Mongo query builder sub-fields and field types',
+    changes: [
+      'Mongo query bar: the field list now offers nested fields like customer.address.city and fields inside arrays like items.sku, with their types.',
+      'Mongo query bar: a value follows the type the documents really hold. A field that is a number in some documents and text in others finds both (123 and "123"), a text field holding hex ids is no longer searched as ObjectId, and UUIDs and very large numbers are sent exactly.',
+      'Mongo: dates, decimals and nested objects show their real type instead of "mixed", and the document view shows ObjectId(...) only for real ObjectIds, not for text that looks like one.',
+    ],
+  },
+  {
     version: '1.81.0',
     date: '2026-12-01',
     title: 'CR + QA Hub: AI rules and skills',

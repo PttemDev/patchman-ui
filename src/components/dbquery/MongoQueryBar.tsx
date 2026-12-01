@@ -61,12 +61,20 @@ export function MongoQueryBar({ conn, scope, target, tables, value, running, onC
     return hit ? hit.key : targetKey(target);
   }, [options, target]);
 
-  // Field names + sampled types of the picked collection (builder + hints).
+  // Field paths (nested ones dotted) + sampled types of the picked
+  // collection, for the builder. Older backends send top-level columns only.
   const fieldTypes = useMemo(() => {
     const tb = tables.find((x) => x.name === target?.coll && (x.schema ?? '') === (target?.db ?? x.schema ?? ''));
-    return Object.fromEntries((tb?.columns ?? []).map((c) => [c.name, c.type]));
+    return Object.fromEntries((tb?.fields ?? tb?.columns ?? []).map((c) => [c.name, c.type]));
   }, [tables, target]);
   const setConds = (next: Cond[]) => onChange({ ...bar, filterMode: 'builder', conds: next, filter: compileConds(next, fieldTypes) });
+  // The schema can arrive after the rows were typed (or restored): keep the
+  // compiled filter in step with the types the builder knows now.
+  const compiled = mode === 'builder' ? compileConds(conds, fieldTypes) : null;
+  useEffect(() => {
+    if (compiled !== null && compiled !== bar.filter) onChange({ ...bar, filter: compiled });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [compiled]);
   const setMode = async (m: 'builder' | 'json') => {
     if (m === mode) return;
     if (m === 'builder' && bar.filter.trim() && bar.filter.trim() !== compileConds(conds, fieldTypes)) {
