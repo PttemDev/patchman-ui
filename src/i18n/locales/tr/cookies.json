@@ -37,7 +37,11 @@
     "secure": "Secure",
     "secureHttpsOnly": "Yalnızca HTTPS",
     "secureAny": "Herhangi",
-    "submit": "Çerez Ekle"
+    "submit": "Çerez Ekle",
+    "expires": "Son kullanma",
+    "expiresClear": "Temizle",
+    "expiresHelp": "Oturum cookie'si için boş bırakın. Tarih geçince cookie silinir ve artık gönderilmez.",
+    "expiresPast": "Bu tarih geçmiş: cookie kaydedilmez, silinir."
   },
   "clear": {
     "title": "Tüm Çerezleri Temizle",

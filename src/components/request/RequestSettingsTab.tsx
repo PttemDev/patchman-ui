@@ -1,15 +1,19 @@
 import { useState } from 'react';
-import { Clock } from 'lucide-react';
+import { Clock, Cookie } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useRequestSettingsStore, DEFAULT_REQUEST_TIMEOUT } from '@/stores/requestSettingsStore';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
+import { Switch } from '@/components/ui/switch';
+import { useRequestStore } from '@/stores/requestStore';
+import type { Tab } from '@/types';
 
-// Global, device-local request settings (not per-tab, not synced). Currently
-// just the request timeout — see requestSettingsStore.
-export function RequestSettingsTab() {
+// Request settings: the timeout is global and device-local (see
+// requestSettingsStore); sending jar cookies is per tab, like the send mode.
+export function RequestSettingsTab({ tab }: { tab: Tab }) {
   const { t } = useTranslation('request');
+  const updateTab = useRequestStore((s) => s.updateTab);
   const timeoutSeconds = useRequestSettingsStore((s) => s.timeoutSeconds);
   const setTimeoutSeconds = useRequestSettingsStore((s) => s.setTimeoutSeconds);
   const reset = useRequestSettingsStore((s) => s.reset);
@@ -32,7 +36,7 @@ export function RequestSettingsTab() {
   };
 
   return (
-    <div className="p-4 overflow-auto flex-1">
+    <div className="p-4 overflow-auto flex-1 space-y-6">
       <div className="max-w-lg space-y-1.5">
         <div className="flex items-center gap-1.5">
           <Clock className="h-3.5 w-3.5 text-muted-foreground" />
@@ -57,6 +61,24 @@ export function RequestSettingsTab() {
         </div>
         <p className="text-[11px] text-muted-foreground leading-snug pt-1">
           {t('reqSettings.timeoutHelp', { seconds: DEFAULT_REQUEST_TIMEOUT })}
+        </p>
+      </div>
+
+      <div className="max-w-lg space-y-1.5">
+        <div className="flex items-center gap-1.5">
+          <Cookie className="h-3.5 w-3.5 text-muted-foreground" />
+          <Label className="text-xs font-medium">{t('reqSettings.cookiesHeading')}</Label>
+        </div>
+        <div className="flex items-center gap-2">
+          <Switch
+            id="req-send-cookies"
+            checked={!tab.disableCookies}
+            onCheckedChange={(on) => updateTab(tab.id, { disableCookies: !on })}
+          />
+          <Label htmlFor="req-send-cookies" className="text-xs">{t('reqSettings.sendCookies')}</Label>
+        </div>
+        <p className="text-[11px] text-muted-foreground leading-snug pt-1">
+          {t('reqSettings.sendCookiesHelp')}
         </p>
       </div>
     </div>

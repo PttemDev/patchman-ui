@@ -1,5 +1,8 @@
 import type { CookieItem, ResponseCookie } from '@/types';
 import { getRepo } from '@/data';
+import { isCookieExpired } from './cookieExpiry';
+
+export { isCookieExpired };
 
 function isIp(host: string): boolean {
   if (/^\d{1,3}(\.\d{1,3}){3}$/.test(host)) return true;
@@ -28,18 +31,11 @@ function pathMatches(requestPath: string, cookiePath: string): boolean {
   return requestPath[cookiePath.length] === '/';
 }
 
-function isExpired(expiresAt?: string): boolean {
-  if (!expiresAt) return false;
-  const t = new Date(expiresAt).getTime();
-  if (Number.isNaN(t)) return false;
-  return t < Date.now();
-}
-
 export function cookieMatchesRequest(cookie: CookieItem, url: URL): boolean {
   if (!domainMatches(url.hostname, cookie.domain)) return false;
   if (!pathMatches(url.pathname || '/', cookie.path || '/')) return false;
   if (cookie.secure && url.protocol !== 'https:') return false;
-  if (isExpired(cookie.expiresAt)) return false;
+  if (isCookieExpired(cookie.expiresAt)) return false;
   return true;
 }
 
@@ -51,6 +47,13 @@ export async function buildCookieHeaderForUrl(fullUrl: string): Promise<string> 
     return '';
   }
   const all = await getRepo().cookies.list();
+  // Delete expired cookies on the way (an older server may still return them).
+  const expired = all.filter((c) => isCookieExpired(c.expiresAt));
+  if (expired.length) {
+    void Promise.all(expired.map((c) => getRepo().cookies.remove(c.id)))
+      .then(() => emitCookiesChanged())
+      .catch(() => { /* retried on the next send */ });
+  }
   const matches = all
     .filter((c) => cookieMatchesRequest(c, url))
     .sort((a, b) => (b.path?.length || 0) - (a.path?.length || 0));
@@ -135,4 +138,29 @@ export function emitCookiesChanged() {
   } catch {
     // noop
   }
+}
+
+const sameCookie = (a: { domain: string; name: string; path?: string }, b: { domain: string; name: string; path?: string }) =>
+  a.domain === b.domain && a.name === b.name && (a.path || '/') === (b.path || '/');
+
+// Saves a response cookie to the jar. A cookie that arrives already expired
+// (Max-Age=0 or a past Expires) is the server deleting it: the stored copy is
+// removed instead of saved, so it stops being sent. Removing here, not only on
+// the server, keeps this working against an older backend.
+export async function saveCookieToJar(c: ResponseCookie): Promise<void> {
+  const repo = getRepo();
+  if (isCookieExpired(c.expiresAt)) {
+    const all = await repo.cookies.list();
+    await Promise.all(all.filter((x) => sameCookie(x, c)).map((x) => repo.cookies.remove(x.id)));
+    return;
+  }
+  await repo.cookies.set({
+    domain: c.domain,
+    name: c.name,
+    value: c.value,
+    path: c.path || '/',
+    secure: c.secure,
+    httpOnly: c.httpOnly,
+    expiresAt: c.expiresAt,
+  });
 }

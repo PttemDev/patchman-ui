@@ -47,6 +47,8 @@ export function CookieManager() {
   const [formValue, setFormValue] = useState('');
   const [formPath, setFormPath] = useState('/');
   const [formSecure, setFormSecure] = useState(false);
+  // datetime-local value in local time; empty = session cookie.
+  const [formExpires, setFormExpires] = useState('');
   const [isSaving, setIsSaving] = useState(false);
 
   // Clear all confirmation
@@ -130,6 +132,7 @@ export function CookieManager() {
         value: formValue,
         path: formPath.trim() || '/',
         secure: formSecure,
+        expiresAt: formExpires ? new Date(formExpires).toISOString() : undefined,
       });
       resetForm();
       setShowAddForm(false);
@@ -185,6 +188,7 @@ export function CookieManager() {
     setFormValue('');
     setFormPath('/');
     setFormSecure(false);
+    setFormExpires('');
   };
 
   const formatExpiry = (expiresAt?: string) => {
@@ -490,6 +494,29 @@ export function CookieManager() {
                   </span>
                 </div>
               </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="cookie-expires" className="text-xs">
+                {t('add.expires')}
+              </Label>
+              <div className="flex items-center gap-2">
+                <Input
+                  id="cookie-expires"
+                  type="datetime-local"
+                  value={formExpires}
+                  onChange={(e) => setFormExpires(e.target.value)}
+                  className="h-8 text-xs font-mono"
+                />
+                {formExpires && (
+                  <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={() => setFormExpires('')}>
+                    {t('add.expiresClear')}
+                  </Button>
+                )}
+              </div>
+              <p className="text-[11px] text-muted-foreground">
+                {formExpires && new Date(formExpires).getTime() < Date.now() ? t('add.expiresPast') : t('add.expiresHelp')}
+              </p>
             </div>
           </div>
 

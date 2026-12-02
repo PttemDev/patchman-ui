@@ -37,7 +37,11 @@
     "secure": "Secure",
     "secureHttpsOnly": "HTTPS only",
     "secureAny": "Any",
-    "submit": "Add Cookie"
+    "submit": "Add Cookie",
+    "expires": "Expires",
+    "expiresClear": "Clear",
+    "expiresHelp": "Leave empty for a session cookie. Once the date passes the cookie is deleted and no longer sent.",
+    "expiresPast": "This date has already passed: the cookie will be deleted, not saved."
   },
   "clear": {
     "title": "Clear All Cookies",

@@ -456,7 +456,7 @@ export function TabBody({ tab }: TabBodyProps) {
                 <TestScript tab={tab} />
               </TabsContent>
               <TabsContent value="settings" className="flex-1 flex flex-col min-h-0">
-                <RequestSettingsTab />
+                <RequestSettingsTab tab={tab} />
               </TabsContent>
             </Tabs>
           </div>

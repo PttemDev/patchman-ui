@@ -1,6 +1,6 @@
 [package]
 name = "patchman-desktop"
-version = "1.81.1"
+version = "1.81.2"
 description = "PatchMan desktop shell — spawns the embedded Go BE and renders the FE."
 authors = ["PatchMan"]
 license = ""

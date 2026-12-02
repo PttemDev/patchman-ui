@@ -8,8 +8,8 @@ import { useEnvironmentStore } from '@/stores/environmentStore';
 import { useHistoryStore } from '@/stores/historyStore';
 import { useProxyConfigStore } from '@/stores/proxyConfigStore';
 import { useRequestSettingsStore } from '@/stores/requestSettingsStore';
-import { isLocalMode, usesIndexedDB, getRepo } from '@/data';
-import { buildCookieHeaderForUrl, parseSetCookie, splitSetCookie, emitCookiesChanged } from '@/lib/cookieJar';
+import { isLocalMode, usesIndexedDB } from '@/data';
+import { buildCookieHeaderForUrl, parseSetCookie, splitSetCookie, emitCookiesChanged, saveCookieToJar } from '@/lib/cookieJar';
 import { useCookieConfigStore } from '@/stores/cookieConfigStore';
 import { standaloneTabId, forwardOpenTabToMain } from '@/lib/detach/openInMain';
 
@@ -235,6 +235,7 @@ export const useRequestStore = create<RequestState>()(
                       consoleOutput: t.consoleOutput,
                       sendMode: t.sendMode,
                       corsBypass: t.corsBypass,
+                      disableCookies: t.disableCookies,
                     }
                   : t,
               ),
@@ -879,11 +880,12 @@ export const useRequestStore = create<RequestState>()(
           // fetch path — "Cookie" is a forbidden request header there and the
           // browser drops it. Anything that routes through our backend (proxy
           // mode, direct+corsBypass, or an old tab without sendMode set) is
-          // safe to inject. Also honor a user-set Cookie header.
+          // safe to inject. Also honor a user-set Cookie header and the
+          // tab's "don't send cookies" setting.
           const isPlainDirect = tab.sendMode === 'direct' && !tab.corsBypass;
           const canInjectCookies = !isPlainDirect;
           const userSetCookie = Object.keys(headersObj).some((k) => k.toLowerCase() === 'cookie');
-          if (canInjectCookies && !userSetCookie) {
+          if (canInjectCookies && !userSetCookie && !tab.disableCookies) {
             try {
               const cookieHeader = await buildCookieHeaderForUrl(fullUrl);
               if (cookieHeader) headersObj['Cookie'] = cookieHeader;
@@ -1110,17 +1112,7 @@ export const useRequestStore = create<RequestState>()(
           if (respData.responseCookies?.length && useCookieConfigStore.getState().autoSave) {
             try {
               await Promise.all(
-                respData.responseCookies.map((c) =>
-                  getRepo().cookies.set({
-                    domain: c.domain,
-                    name: c.name,
-                    value: c.value,
-                    path: c.path || '/',
-                    secure: c.secure,
-                    httpOnly: c.httpOnly,
-                    expiresAt: c.expiresAt,
-                  }),
-                ),
+                respData.responseCookies.map((c) => saveCookieToJar(c)),
               );
               emitCookiesChanged();
             } catch {

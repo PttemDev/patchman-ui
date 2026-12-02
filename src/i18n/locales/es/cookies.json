@@ -37,7 +37,11 @@
     "secure": "Secure",
     "secureHttpsOnly": "Solo HTTPS",
     "secureAny": "Cualquiera",
-    "submit": "Añadir cookie"
+    "submit": "Añadir cookie",
+    "expires": "Caduca",
+    "expiresClear": "Borrar",
+    "expiresHelp": "Déjalo vacío para una cookie de sesión. Cuando pase la fecha, la cookie se elimina y deja de enviarse.",
+    "expiresPast": "Esta fecha ya pasó: la cookie se eliminará, no se guardará."
   },
   "clear": {
     "title": "Borrar todas las cookies",

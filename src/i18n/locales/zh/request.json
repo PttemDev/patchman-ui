@@ -292,7 +292,10 @@
     "requestTimeoutAria": "请求超时（秒）",
     "seconds": "秒",
     "resetTo": "重置为 {{seconds}}秒",
-    "timeoutHelp": "在放弃前等待上游响应的时长。对于慢速端点（例如长时间运行的任务）可调大它；触发时，进行中的请求会被取消，而不是继续运行。留空则使用默认值（{{seconds}}秒）。它适用于每个请求，且仅保存在本设备上 — 不共享也不同步。"
+    "timeoutHelp": "在放弃前等待上游响应的时长。对于慢速端点（例如长时间运行的任务）可调大它；触发时，进行中的请求会被取消，而不是继续运行。留空则使用默认值（{{seconds}}秒）。它适用于每个请求，且仅保存在本设备上 — 不共享也不同步。",
+    "cookiesHeading": "Cookie",
+    "sendCookies": "发送 Cookie 库中的 Cookie",
+    "sendCookiesHelp": "关闭后，此标签页不发送 Cookie 库中的 Cookie。你手动添加的 Cookie 请求头仍会发送。"
   },
   "save": {
     "title": "保存请求",

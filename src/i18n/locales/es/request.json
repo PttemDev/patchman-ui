@@ -292,7 +292,10 @@
     "requestTimeoutAria": "Tiempo de espera de la solicitud en segundos",
     "seconds": "segundos",
     "resetTo": "Restablecer a {{seconds}}s",
-    "timeoutHelp": "Cuánto esperar la respuesta del servidor upstream antes de rendirse. Auméntalo para endpoints lentos (p. ej. un trabajo de larga duración); cuando se activa, la solicitud en curso se cancela en lugar de dejarse en ejecución. Déjalo vacío para usar el valor predeterminado ({{seconds}}s). Se aplica a cada solicitud y se guarda solo en este dispositivo — no se comparte ni se sincroniza."
+    "timeoutHelp": "Cuánto esperar la respuesta del servidor upstream antes de rendirse. Auméntalo para endpoints lentos (p. ej. un trabajo de larga duración); cuando se activa, la solicitud en curso se cancela en lugar de dejarse en ejecución. Déjalo vacío para usar el valor predeterminado ({{seconds}}s). Se aplica a cada solicitud y se guarda solo en este dispositivo — no se comparte ni se sincroniza.",
+    "cookiesHeading": "Cookies",
+    "sendCookies": "Enviar cookies del almacén de cookies",
+    "sendCookiesHelp": "Si está desactivado, esta pestaña no envía cookies del almacén. Un encabezado Cookie que añadas tú se sigue enviando."
   },
   "save": {
     "title": "Guardar solicitud",

@@ -24,6 +24,7 @@ import type {
   WorkspacesRepo,
 } from '../types';
 import type { Workspace } from '@/types';
+import { isCookieExpired } from '@/lib/cookieExpiry';
 
 const LOCAL_USER_ID = 'local';
 
@@ -383,10 +384,12 @@ const savedResponsesRepo: SavedResponsesRepo = {
 
 const cookiesRepo: CookiesRepo = {
   async list(domain) {
-    if (domain) {
-      return db.cookies.where('domain').equals(domain).toArray();
-    }
-    return db.cookies.toArray();
+    // Drop cookies whose expiry has passed so they are neither listed nor sent.
+    const all = await db.cookies.toArray();
+    const expired = all.filter((c) => isCookieExpired(c.expiresAt)).map((c) => c.id);
+    if (expired.length) await db.cookies.bulkDelete(expired);
+    const live = all.filter((c) => !isCookieExpired(c.expiresAt));
+    return domain ? live.filter((c) => c.domain === domain) : live;
   },
   async set(input) {
     const existing = input.domain && input.name
@@ -394,6 +397,11 @@ const cookiesRepo: CookiesRepo = {
           .where({ domain: input.domain, name: input.name, path: input.path || '/' })
           .first()
       : undefined;
+    // A past expiry is how a server deletes a cookie (Max-Age=0).
+    if (isCookieExpired(input.expiresAt)) {
+      if (existing) await db.cookies.delete(existing.id);
+      return;
+    }
     const ts = now();
     const doc: CookieItem & { createdAt: string; updatedAt: string } = {
       id: existing?.id || input.id || newId(),
@@ -403,7 +411,8 @@ const cookiesRepo: CookiesRepo = {
       path: input.path || existing?.path || '/',
       secure: input.secure ?? existing?.secure ?? false,
       httpOnly: input.httpOnly ?? existing?.httpOnly ?? false,
-      expiresAt: input.expiresAt || existing?.expiresAt,
+      // A save without an expiry is a session cookie, as on the server.
+      expiresAt: input.expiresAt || undefined,
       createdAt: existing ? (existing as { createdAt?: string }).createdAt || ts : ts,
       updatedAt: ts,
     };

@@ -292,7 +292,10 @@
     "requestTimeoutAria": "İstek zaman aşımı (saniye)",
     "seconds": "saniye",
     "resetTo": "{{seconds}}sn'ye sıfırla",
-    "timeoutHelp": "Vazgeçmeden önce üstakış yanıtının ne kadar bekleneceği. Yavaş uç noktalar için artırın (örn. uzun süren bir iş); tetiklendiğinde, devam eden istek çalışır durumda bırakılmak yerine iptal edilir. Varsayılanı ({{seconds}}sn) kullanmak için boş bırakın. Her isteğe uygulanır ve yalnızca bu cihazda kaydedilir — paylaşılmaz veya senkronize edilmez."
+    "timeoutHelp": "Vazgeçmeden önce üstakış yanıtının ne kadar bekleneceği. Yavaş uç noktalar için artırın (örn. uzun süren bir iş); tetiklendiğinde, devam eden istek çalışır durumda bırakılmak yerine iptal edilir. Varsayılanı ({{seconds}}sn) kullanmak için boş bırakın. Her isteğe uygulanır ve yalnızca bu cihazda kaydedilir — paylaşılmaz veya senkronize edilmez.",
+    "cookiesHeading": "Cookie'ler",
+    "sendCookies": "Cookie kavanozundaki cookie'leri gönder",
+    "sendCookiesHelp": "Kapalıyken bu sekme kavanozdan cookie göndermez. Elle eklediğiniz Cookie header'ı yine gönderilir."
   },
   "save": {
     "title": "İsteği Kaydet",

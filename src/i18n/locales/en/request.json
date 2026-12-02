@@ -292,7 +292,10 @@
     "requestTimeoutAria": "Request timeout in seconds",
     "seconds": "seconds",
     "resetTo": "Reset to {{seconds}}s",
-    "timeoutHelp": "How long to wait for the upstream response before giving up. Raise it for slow endpoints (e.g. a long-running job); when it fires, the in-flight request is cancelled instead of being left running. Leave it empty to use the default ({{seconds}}s). Applies to every request and is saved on this device only — it isn’t shared or synced."
+    "timeoutHelp": "How long to wait for the upstream response before giving up. Raise it for slow endpoints (e.g. a long-running job); when it fires, the in-flight request is cancelled instead of being left running. Leave it empty to use the default ({{seconds}}s). Applies to every request and is saved on this device only — it isn’t shared or synced.",
+    "cookiesHeading": "Cookies",
+    "sendCookies": "Send cookies from the cookie jar",
+    "sendCookiesHelp": "When off, this tab sends no cookies from the jar. A Cookie header you add yourself is still sent."
   },
   "save": {
     "title": "Save Request",

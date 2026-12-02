@@ -1,24 +1,27 @@
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowUpRight, ClipboardCheck, PanelLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { QADashboard } from '@/components/qa/QADashboard';
 import { QA_SECTIONS } from './sections';
 import { openQAHub } from './openQAHub';
-
-const CLASSIC_KEY = 'patchman.qa.classicSidebar';
+import { cn } from '@/lib/utils';
+import { useQASidebarStore } from '@/stores/qaSidebarStore';
+import { useQAInboxStore } from '@/stores/qaInboxStore';
+import { useRequestStore } from '@/stores/requestStore';
 
 // The QA sidebar rail (CR_QA_P0_PLAN.md P0.a): a launcher into the CR + QA Hub
 // tab. The old in-sidebar dashboard stays one click away for one release.
 export function QALauncher() {
   const { t } = useTranslation('qa');
-  const [classic, setClassic] = useState(() => {
-    try { return localStorage.getItem(CLASSIC_KEY) === '1'; } catch { return false; }
+  const classic = useQASidebarStore((s) => s.classic);
+  const toggle = useQASidebarStore((s) => s.setClassic);
+  const inboxCount = useQAInboxStore((s) => s.inbox?.items.length ?? 0);
+  // This list stands in for the hub tab's own section nav (hidden while it
+  // shows), so it marks the section the active hub tab is on.
+  const activeSection = useRequestStore((s) => {
+    const tab = s.tabs.find((x) => x.id === s.activeTabId);
+    return tab?.type === 'qahub' ? (tab.qaSection ?? 'inbox') : null;
   });
-  const toggle = (v: boolean) => {
-    setClassic(v);
-    try { localStorage.setItem(CLASSIC_KEY, v ? '1' : '0'); } catch { /* private mode */ }
-  };
 
   if (classic) {
     return (
@@ -58,15 +61,23 @@ export function QALauncher() {
         <ul className="space-y-0.5">
           {QA_SECTIONS.map((d) => {
             const Icon = d.icon;
+            const active = d.id === activeSection;
             return (
               <li key={d.id}>
                 <button
                   type="button"
                   onClick={() => openQAHub(d.id)}
-                  className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm text-muted-foreground hover:bg-accent hover:text-foreground"
+                  aria-current={active ? 'page' : undefined}
+                  className={cn(
+                    'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm transition-colors',
+                    active ? 'bg-primary/10 font-medium text-primary' : 'text-muted-foreground hover:bg-accent hover:text-foreground',
+                  )}
                 >
                   <Icon className="h-4 w-4 shrink-0" />
                   <span className="truncate">{t(`hub.section.${d.id}`)}</span>
+                  {d.id === 'inbox' && inboxCount > 0 && (
+                    <span className="ml-auto rounded-full bg-red-500 px-1.5 text-[10px] font-semibold text-white">{inboxCount}</span>
+                  )}
                 </button>
               </li>
             );

@@ -11,7 +11,7 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { getRepo } from '@/data';
-import { emitCookiesChanged, COOKIES_CHANGED_EVENT } from '@/lib/cookieJar';
+import { emitCookiesChanged, COOKIES_CHANGED_EVENT, saveCookieToJar } from '@/lib/cookieJar';
 import { useCookieConfigStore } from '@/stores/cookieConfigStore';
 import type { CookieItem, ResponseCookie, ResponseData } from '@/types';
 
@@ -62,15 +62,7 @@ export function CookiesViewer({ response }: Props) {
     const key = cookieKey(c.domain, c.name, c.path);
     setSavingKey(key);
     try {
-      await getRepo().cookies.set({
-        domain: c.domain,
-        name: c.name,
-        value: c.value,
-        path: c.path || '/',
-        secure: c.secure,
-        httpOnly: c.httpOnly,
-        expiresAt: c.expiresAt,
-      });
+      await saveCookieToJar(c);
       setSavedKeys((prev) => new Set(prev).add(key));
       emitCookiesChanged();
     } catch {
@@ -89,15 +81,7 @@ export function CookiesViewer({ response }: Props) {
     setSavingAll(true);
     try {
       for (const c of unsaved) {
-        await getRepo().cookies.set({
-          domain: c.domain,
-          name: c.name,
-          value: c.value,
-          path: c.path || '/',
-          secure: c.secure,
-          httpOnly: c.httpOnly,
-          expiresAt: c.expiresAt,
-        });
+        await saveCookieToJar(c);
       }
       emitCookiesChanged();
       await refreshJar();

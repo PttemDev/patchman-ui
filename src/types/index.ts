@@ -544,6 +544,8 @@ export interface Tab {
   responseView?: string;
   sendMode: 'proxy' | 'direct';
   corsBypass?: boolean;
+  /** Tab-local: when true, no cookies from the jar are added to the request. */
+  disableCookies?: boolean;
   requestId?: string;
   /** Saved request a tab re-opened from "Saved responses" came from (not
    *  linked like requestId — editing it doesn't touch the collection); a

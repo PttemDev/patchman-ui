@@ -480,6 +480,8 @@ Re-checked for 1.81.0 (December 2026): `npm run build`, `npm run check:i18n` and
 
 Re-checked for 1.81.1 (December 2026): `npm run build` and `npm run check:i18n` pass; the changes since 1.81.0 (the Mongo query builder) were scanned for secrets, internal hostnames and personal names.
 
+Re-checked for 1.81.2 (December 2026): `npm run build`, `npm run check:i18n` and `npx tsc -p tsconfig.app.json --noEmit` pass; the changes since 1.81.1 (cookie expiry, the per-tab send-cookies switch, the CR + QA Hub nav) were scanned for secrets, internal hostnames and personal names.
+
 Dependency notes: `xlsx` is installed from the SheetJS CDN (`0.20.3`) because newer releases are not published to npm, and `package.json` uses `overrides` to pin patched versions of `lodash-es`, `dompurify` and `nanoid`.
 
 These checks are a point-in-time snapshot, not a security audit. Run `npm audit` regularly. To report a vulnerability, see [SECURITY.md](SECURITY.md).

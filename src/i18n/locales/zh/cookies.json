@@ -37,7 +37,11 @@
     "secure": "Secure",
     "secureHttpsOnly": "仅 HTTPS",
     "secureAny": "任意",
-    "submit": "添加 Cookie"
+    "submit": "添加 Cookie",
+    "expires": "过期时间",
+    "expiresClear": "清除",
+    "expiresHelp": "留空表示会话 Cookie。过期后 Cookie 会被删除，不再发送。",
+    "expiresPast": "该日期已过：Cookie 将被删除，而不会保存。"
   },
   "clear": {
     "title": "清除所有 Cookie",

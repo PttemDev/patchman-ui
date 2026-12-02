@@ -7,6 +7,18 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.81.2',
+    date: '2026-12-02',
+    title: 'Fix: expired cookies kept being sent',
+    changes: [
+      'Cookies: an expired cookie is no longer sent. The expiry is now saved on the server too (it was dropped before, so cookies never expired), and expired cookies are deleted from the jar.',
+      'Cookies: when a response deletes a cookie (Max-Age=0 or a past Expires), the saved copy is removed instead of kept.',
+      'Cookies: you can set an expiry date when you add a cookie by hand. Leave it empty for a session cookie.',
+      'Request settings: a new switch stops this tab from sending cookies from the cookie jar. A Cookie header you add yourself is still sent.',
+      'CR + QA Hub: while the QA sidebar shows the section list, the hub tab hides its own copy of it and gets the room back. The sidebar list marks the open section and shows the Inbox count. Classic view brings the hub\'s list back.',
+    ],
+  },
+  {
     version: '1.81.1',
     date: '2026-12-01',
     title: 'Fix: Mongo query builder sub-fields and field types',

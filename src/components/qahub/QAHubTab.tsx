@@ -24,6 +24,8 @@ import { ReportsSection } from './ReportsSection';
 import { AutomationSection } from './AutomationSection';
 import { useQAInboxStore } from '@/stores/qaInboxStore';
 import { useQAScopeStore } from '@/stores/qaScopeStore';
+import { useQASidebarStore } from '@/stores/qaSidebarStore';
+import { useSidebarStore } from '@/stores/sidebarStore';
 
 // CR + QA Hub (CR_QA_RFC.md, P0.a): QA as a main-area tab. A section nav on
 // the left, the section on the right with room to breathe. The sections are
@@ -40,6 +42,12 @@ export default function QAHubTab({ tab }: { tab: Tab }) {
   // Every section reloads when the QA space changes.
   const scope = useQAScopeStore((s) => s.workspaceId) ?? 'personal';
   const inboxCount = useQAInboxStore((s) => s.inbox?.items.length ?? 0);
+  // The QA sidebar rail (hub view) already lists the sections: don't show
+  // the same list twice. The nav comes back in classic view or when the
+  // sidebar shows something else.
+  const sidebarHasNav = useSidebarStore((s) => s.activeTab === 'qa' && !s.collapsed);
+  const classic = useQASidebarStore((s) => s.classic);
+  const showNav = !sidebarHasNav || classic;
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
@@ -61,7 +69,7 @@ export default function QAHubTab({ tab }: { tab: Tab }) {
       </header>
 
       <div className="flex min-h-0 flex-1 overflow-hidden">
-        <nav className="flex w-52 shrink-0 flex-col gap-4 overflow-y-auto border-r bg-muted/20 p-3" aria-label={t('hub.title')}>
+        {showNav && <nav className="flex w-52 shrink-0 flex-col gap-4 overflow-y-auto border-r bg-muted/20 p-3" aria-label={t('hub.title')}>
           {(['review', 'test', 'track', 'setup'] as const).map((group) => (
             <div key={group}>
               <div className="px-2 pb-1 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
@@ -94,7 +102,7 @@ export default function QAHubTab({ tab }: { tab: Tab }) {
               </ul>
             </div>
           ))}
-        </nav>
+        </nav>}
 
         <main className="@container min-w-0 flex-1 overflow-y-auto">
           <div key={scope} className="mx-auto w-full max-w-[1400px] px-6 py-5">
