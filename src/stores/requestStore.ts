@@ -11,6 +11,7 @@ import { useRequestSettingsStore } from '@/stores/requestSettingsStore';
 import { isLocalMode, usesIndexedDB } from '@/data';
 import { buildCookieHeaderForUrl, parseSetCookie, splitSetCookie, emitCookiesChanged, saveCookieToJar } from '@/lib/cookieJar';
 import { useCookieConfigStore } from '@/stores/cookieConfigStore';
+import i18n from '@/i18n';
 import { standaloneTabId, forwardOpenTabToMain } from '@/lib/detach/openInMain';
 
 // ── Detached-window mode (see DETACH_TAB_RFC §0) ────────────────────
@@ -963,6 +964,9 @@ export const useRequestStore = create<RequestState>()(
               if (formFields && wantsMultipart) {
                 // Build FormData for multipart forms in direct mode (file OR
                 // text-only -F). The browser sets the boundary Content-Type.
+                if (formFields.some((f) => f.enabled && f.type === 'file' && !f.value && f.filePath)) {
+                  throw new Error(i18n.t('request:body.form.localFileDirect'));
+                }
                 const fd = new FormData();
                 for (const f of formFields) {
                   if (!f.enabled || !f.key) continue;

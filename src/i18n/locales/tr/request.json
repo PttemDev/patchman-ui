@@ -132,7 +132,10 @@
       "encoding": "Kodlama",
       "multipart": "Multipart",
       "urlencoded": "URL kodlu",
-      "encodingLockedHint": "Dosya alanı multipart/form-data'yı zorunlu kılar."
+      "encodingLockedHint": "Dosya alanı multipart/form-data'yı zorunlu kılar.",
+      "localFile": "yerel yol",
+      "localFileTitle": "İstek gönderilirken {{path}} dosyasından okunur. Yalnız PatchMan masaüstü uygulamasında çalışır. Bunun yerine dosyayı eklemek için bir dosya seçin.",
+      "localFileDirect": "Bir dosya alanı bir dosya yolunu gösteriyor; bu yolu yalnız PatchMan masaüstü uygulaması okuyabilir. Masaüstü uygulamasından proxy modunda gönderin ya da dosyayı seçip ekleyin."
     }
   },
   "auth": {

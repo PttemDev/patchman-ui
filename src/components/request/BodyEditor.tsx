@@ -296,7 +296,7 @@ function FormDataEditor({ tab }: { tab: Tab }) {
   };
 
   const handleTypeChange = (index: number, newType: 'text' | 'file') => {
-    updateField(index, { type: newType, value: '', fileName: undefined, fileType: undefined });
+    updateField(index, { type: newType, value: '', fileName: undefined, fileType: undefined, filePath: undefined });
   };
 
   const handleFileSelect = (index: number, file: File) => {
@@ -305,6 +305,7 @@ function FormDataEditor({ tab }: { tab: Tab }) {
       const base64 = (reader.result as string).split(',')[1];
       updateField(index, {
         value: base64,
+        filePath: undefined,
         fileName: file.name,
         fileType: file.type || 'application/octet-stream',
       });
@@ -389,15 +390,20 @@ function FormDataEditor({ tab }: { tab: Tab }) {
                 onClick={() => fileInputRefs.current[index]?.click()}
               >
                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-muted-foreground"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
-                <span className="truncate">
+                <span className="truncate" title={field.filePath && !field.value ? field.filePath : undefined}>
                   {field.fileName ? field.fileName : <span className="text-muted-foreground">{t('body.form.chooseFile')}</span>}
                 </span>
+                {field.filePath && !field.value && (
+                  <span className="shrink-0 rounded bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground" title={t('body.form.localFileTitle', { path: field.filePath })}>
+                    {t('body.form.localFile')}
+                  </span>
+                )}
               </button>
-              {field.fileName && (
+              {(field.fileName || field.filePath) && (
                 <button
                   type="button"
                   className="h-8 w-7 flex items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground cursor-pointer shrink-0"
-                  onClick={() => updateField(index, { value: '', fileName: undefined, fileType: undefined })}
+                  onClick={() => updateField(index, { value: '', fileName: undefined, fileType: undefined, filePath: undefined })}
                   title={t('body.form.clearFileTitle')}
                 >
                   <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>

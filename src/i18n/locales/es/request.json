@@ -132,7 +132,10 @@
       "encoding": "Codificación",
       "multipart": "Multipart",
       "urlencoded": "URL-encoded",
-      "encodingLockedHint": "Un campo de archivo fuerza multipart/form-data."
+      "encodingLockedHint": "Un campo de archivo fuerza multipart/form-data.",
+      "localFile": "ruta local",
+      "localFileTitle": "Se lee de {{path}} al enviar la solicitud. Solo funciona en la app de escritorio de PatchMan. Elige un archivo para adjuntarlo.",
+      "localFileDirect": "Un campo de archivo apunta a una ruta que solo la app de escritorio de PatchMan puede leer. Envíalo en modo proxy desde la app de escritorio o elige el archivo para adjuntarlo."
     }
   },
   "auth": {

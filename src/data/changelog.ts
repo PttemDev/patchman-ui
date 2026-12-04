@@ -7,6 +7,17 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.82.0',
+    date: '2026-12-04',
+    title: 'MCP: run saved requests, checked request bodies, local file fields',
+    changes: [
+      'MCP: new run_saved_request tool runs a saved request like the Send button, with an environment\'s {{variables}}, path params, auth and body. Secret values are used only when the collection or environment shares them with AI agents, viewers never get secret variables, and secret values are replaced by *** in the reply. Scripts, the cookie jar and digest/AWS/Hawk/NTLM auth are not supported there.',
+      'MCP: create_request and update_request now document the body format and refuse keys the app doesn\'t read, so a request an agent saves shows up in the editor as written. A body can be an object and a form\'s fields a list. get_request adds bodyView, the body as the editor reads it.',
+      'MCP: send_http_request can send forms, including files, as multipart.',
+      'Form file fields can point at a file on your computer (filePath). The desktop app reads it when the request is sent; hidden folders, ~/Library and key files are never read, up to 25 MB. The editor shows such a field with a "local path" tag.',
+    ],
+  },
+  {
     version: '1.81.2',
     date: '2026-12-02',
     title: 'Fix: expired cookies kept being sent',

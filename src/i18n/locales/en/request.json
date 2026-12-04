@@ -132,7 +132,10 @@
       "encoding": "Encoding",
       "multipart": "Multipart",
       "urlencoded": "URL-encoded",
-      "encodingLockedHint": "A file field forces multipart/form-data."
+      "encodingLockedHint": "A file field forces multipart/form-data.",
+      "localFile": "local path",
+      "localFileTitle": "Read from {{path}} when the request is sent. Works only in the PatchMan desktop app. Choose a file to attach it instead.",
+      "localFileDirect": "A file field points at a file path, which only the PatchMan desktop app can read. Send it in proxy mode from the desktop app, or choose the file to attach it."
     }
   },
   "auth": {

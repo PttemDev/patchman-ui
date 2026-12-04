@@ -79,6 +79,9 @@ export interface FormField {
   enabled: boolean;
   fileName?: string;
   fileType?: string;
+  /** A file on this computer, read when the request is sent (desktop app
+   *  only). Set by AI agents over MCP; the picker stores the bytes in value. */
+  filePath?: string;
 }
 
 export interface RequestBody {

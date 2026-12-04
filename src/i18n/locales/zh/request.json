@@ -132,7 +132,10 @@
       "encoding": "编码",
       "multipart": "Multipart",
       "urlencoded": "URL 编码",
-      "encodingLockedHint": "文件字段将强制使用 multipart/form-data。"
+      "encodingLockedHint": "文件字段将强制使用 multipart/form-data。",
+      "localFile": "本地路径",
+      "localFileTitle": "发送请求时从 {{path}} 读取。仅在 PatchMan 桌面应用中有效。也可以选择文件直接附加。",
+      "localFileDirect": "某个文件字段指向文件路径，只有 PatchMan 桌面应用可以读取。请在桌面应用中以代理模式发送，或选择文件直接附加。"
     }
   },
   "auth": {
