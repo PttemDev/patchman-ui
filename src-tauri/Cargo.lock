@@ -2801,7 +2801,7 @@ dependencies = [
 
 [[package]]
 name = "patchman-desktop"
-version = "1.82.0"
+version = "1.85.0"
 dependencies = [
  "block2",
  "core-foundation",

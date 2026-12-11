@@ -23,6 +23,7 @@ import { Trans, useTranslation } from 'react-i18next';
 import { Copy, Check, Loader2, AlertCircle, Trash2, KeyRound, ExternalLink, Terminal, FileJson, Cloud, Laptop } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Switch } from '@/components/ui/switch';
 import { useToast } from '@/components/ui/use-toast';
 import { useAuthStore } from '@/stores/authStore';
 import { mcpTokensAPI, mcpAPI, getRemoteMcpUrl, type MCPToken, type MCPLocalInfo } from '@/services/api';
@@ -74,7 +75,8 @@ function vscodeDeeplink(endpoint: string, token: string): string {
 }
 
 function claudeCodeCommand(endpoint: string, token: string): string {
-  return `claude mcp add --transport http ${SERVER_NAME} ${endpoint} --header "Authorization: Bearer ${token}"`;
+  // Quoted: a lean URL ends in ?tools=lean, which zsh would glob.
+  return `claude mcp add --transport http ${SERVER_NAME} "${endpoint}" --header "Authorization: Bearer ${token}"`;
 }
 
 // Remote (server) — HTTP connector. Carries the hosted endpoint + bearer token.
@@ -89,12 +91,21 @@ function claudeDesktopConfig(endpoint: string, token: string): string {
 // Local (this device) — stdio connector. Just the absolute path to the bridge
 // binary; NO url and NO token (the bridge self-discovers the running app via
 // its discovery file). `args: []` per the client config schema.
-function claudeDesktopLocalConfig(bridgePath: string): string {
+function claudeDesktopLocalConfig(bridgePath: string, lean: boolean): string {
   return JSON.stringify(
-    { mcpServers: { [LOCAL_SERVER_NAME]: { command: bridgePath, args: [] } } },
+    { mcpServers: { [LOCAL_SERVER_NAME]: { command: bridgePath, args: lean ? ['--lean'] : [] } } },
     null,
     2,
   );
+}
+
+// Lean tool mode: the client sees a few tools plus find_tools / call_tool
+// instead of the whole list (the backend reads ?tools=lean / --lean).
+const LEAN_KEY = 'patchman.mcp.lean';
+
+function withLean(url: string, lean: boolean): string {
+  if (!lean) return url;
+  return url + (url.includes('?') ? '&' : '?') + 'tools=lean';
 }
 
 function CopyButton({ value }: { value: string }) {
@@ -191,7 +202,12 @@ export function MCPSection() {
   // see getRemoteMcpUrl for why: Tauri builds and dev setups where the FE
   // and BE live on different origins would otherwise hand the user a URL
   // that points at the wrong host.
-  const endpoint = getRemoteMcpUrl();
+  const [lean, setLeanState] = useState(() => localStorage.getItem(LEAN_KEY) === '1');
+  const setLean = (v: boolean) => {
+    setLeanState(v);
+    localStorage.setItem(LEAN_KEY, v ? '1' : '0');
+  };
+  const endpoint = withLean(getRemoteMcpUrl(), lean);
 
   const copyText = async (text: string, msg: string) => {
     try {
@@ -302,6 +318,14 @@ export function MCPSection() {
 
       <TabsContent value="tokens" className="space-y-6">
       {heading}
+
+      <label className="flex items-start gap-3 rounded-lg border p-3 cursor-pointer">
+        <Switch checked={lean} onCheckedChange={setLean} className="mt-0.5" />
+        <div className="space-y-0.5">
+          <div className="text-sm font-medium">{t('mcp.lean.title')}</div>
+          <p className="text-xs text-muted-foreground">{t('mcp.lean.description')}</p>
+        </div>
+      </label>
 
       {/* ─────────────────── Remote (server) ─────────────────── */}
       {/* Hidden entirely in offline/local mode: there's no account to mint a
@@ -524,7 +548,7 @@ export function MCPSection() {
             <div className="space-y-3">
               <div className="space-y-1.5">
                 <div className="text-xs font-medium text-muted-foreground">{t('mcp.claudeDesktopConfig')}</div>
-                <ConfigSnippet json={claudeDesktopLocalConfig(localInfo.bridgePath)} />
+                <ConfigSnippet json={claudeDesktopLocalConfig(localInfo.bridgePath, lean)} />
                 <p className="text-[11px] text-muted-foreground">
                   <Trans
                     t={t}

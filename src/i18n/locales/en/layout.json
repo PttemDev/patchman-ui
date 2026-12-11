@@ -18,7 +18,7 @@
     "mock": "Mock Servers",
     "websocket": "WebSocket",
     "cookies": "Cookies",
-    "audit": "Audit & Activity",
+    "audit": "Audit Logs",
     "notes": "Notes & Brain",
     "dashboards": "Dashboards",
     "plugins": "Plugins"

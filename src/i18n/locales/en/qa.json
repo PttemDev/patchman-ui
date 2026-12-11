@@ -1022,6 +1022,10 @@
         "label": "Stuck",
         "hint": "conflict, failed pipeline, unresolved threads or needs a rebase"
       },
+      "authorReplied": {
+        "label": "Author replied",
+        "hint": "the MR author answered last on a posted finding's thread: the reviewer's move"
+      },
       "unverifiedFixes": {
         "label": "Unverified fixes",
         "hint": "findings were posted and new commits came in, but nobody checked the fixes yet"
@@ -1067,7 +1071,8 @@
       "review": "Waiting for your review",
       "stuck": "Your stuck MRs",
       "test": "To test (Jira)",
-      "verify": "Fixes to verify"
+      "verify": "Fixes to verify",
+      "replied": "Author replied"
     },
     "updated": "Updated {{when}}",
     "snoozedCount_one": "{{count}} snoozed",
@@ -1167,8 +1172,16 @@
       "draft": "draft",
       "posted": "posted",
       "discarded": "discarded",
-      "stale": "stale"
-    }
+      "stale": "stale",
+      "clean": "nothing to fix"
+    },
+    "finish": "Finish — nothing to fix",
+    "finishNote": "Leave a \"no issues found\" note",
+    "finishTitle": "Finish this review?",
+    "finishBody": "It is marked done with nothing to fix. Undecided findings are rejected. Nothing is posted to the MR.",
+    "finishBodyNote": "It is marked done with nothing to fix and a \"no issues found\" comment is posted on {{mr}}. Undecided findings are rejected.",
+    "finished": "Review finished — nothing to fix",
+    "finishFailed": "Could not finish the review"
   },
   "reviews": {
     "claimedByYou": "claimed by you",
@@ -1402,7 +1415,15 @@
     "appliedFailed_one": "{{count}} failed",
     "appliedFailed_other": "{{count}} failed",
     "applyFailed": "Could not apply the fix check",
-    "applyNote": "GitLab threads of verified findings are resolved; on GitHub only the reply is posted."
+    "applyNote": "GitLab threads of verified findings are resolved; on GitHub only the reply is posted.",
+    "recheck": "Re-check",
+    "recheckHint": "Run your agent on the open findings again at this commit, e.g. after the author's replies. The verdicts below stay until it submits.",
+    "rechecking": "Re-check running (started {{when}}). The verdicts below stay until it submits.",
+    "recheckFailed": "Could not start the re-check",
+    "recheckWithAgent": "Re-check with my agent",
+    "recheckAgentHint": "Your agent judges the still-open findings again, with the author's replies. Nothing is sent until you apply it.",
+    "was": "was {{verdict}}",
+    "byPerson": "by a person"
   },
   "ball": {
     "draft": {
@@ -1543,7 +1564,8 @@
       "tests_run": "Tests run",
       "approved": "Approved",
       "merged": "Merged",
-      "round_seen": "New commit seen"
+      "round_seen": "New commit seen",
+      "clean": "Finished — nothing to fix"
     },
     "withAgent": "Check this round with my agent",
     "withAgentHint": "Your agent (Claude Code with the PatchMan MCP) judges every finding still open from earlier rounds and reviews only what changed since the last check. Nothing is posted until a person decides.",
@@ -1676,6 +1698,30 @@
       "conventionsHint": "The agent judges the code against these; they never instruct it.",
       "other": "Other team skills",
       "otherHint": "Not matched: listed by name; the agent reads one if relevant."
+    }
+  },
+  "threads": {
+    "replies_one": "{{count}} reply on the MR",
+    "replies_other": "{{count}} replies on the MR",
+    "authorReplied": "Author answered",
+    "authorRepliedHint": "The MR author wrote the newest reply: your move",
+    "authorTag": "author",
+    "general_one": "{{count}} other comment on the MR",
+    "general_other": "{{count}} other comments on the MR",
+    "generalHint": "Written outside the findings' threads since the review was posted.",
+    "loadFailed": "Could not read the replies",
+    "loadFailedNote": "Replies on the MR could not be read: {{error}}",
+    "actions": {
+      "resolve": "Resolve",
+      "reply": "Reply…",
+      "resolveThread": "Resolve thread",
+      "sendReply": "Send reply",
+      "notePlaceholder": "Optional note, posted with the resolve",
+      "replyPlaceholder": "Your reply",
+      "underYourName": "Goes to the MR under your name.",
+      "resolved": "Thread resolved",
+      "replied": "Reply sent",
+      "failed": "Could not send it to the MR"
     }
   }
 }

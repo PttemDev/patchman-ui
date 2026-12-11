@@ -1022,6 +1022,10 @@
         "label": "Atascada",
         "hint": "conflicto, pipeline fallido, hilos sin resolver o necesita rebase"
       },
+      "authorReplied": {
+        "label": "El autor respondió",
+        "hint": "el autor de la MR respondió el último en el hilo de un hallazgo publicado: le toca al revisor"
+      },
       "unverifiedFixes": {
         "label": "Correcciones sin verificar",
         "hint": "se publicaron hallazgos y llegaron commits nuevos, pero nadie verificó las correcciones"
@@ -1067,7 +1071,8 @@
       "review": "Esperan tu revisión",
       "stuck": "Tus MR atascadas",
       "test": "Por probar (Jira)",
-      "verify": "Correcciones por verificar"
+      "verify": "Correcciones por verificar",
+      "replied": "El autor respondió"
     },
     "updated": "Actualizado {{when}}",
     "snoozedCount_one": "{{count}} pospuesto",
@@ -1167,8 +1172,16 @@
       "draft": "borrador",
       "posted": "publicada",
       "discarded": "descartada",
-      "stale": "desactualizada"
-    }
+      "stale": "desactualizada",
+      "clean": "nada que corregir"
+    },
+    "finish": "Terminar — nada que corregir",
+    "finishNote": "Dejar una nota \"sin problemas\"",
+    "finishTitle": "¿Terminar esta revisión?",
+    "finishBody": "Se marca como terminada sin nada que corregir. Los hallazgos sin decidir se rechazan. No se publica nada en el MR.",
+    "finishBodyNote": "Se marca como terminada sin nada que corregir y se publica un comentario \"sin problemas\" en {{mr}}. Los hallazgos sin decidir se rechazan.",
+    "finished": "Revisión terminada — nada que corregir",
+    "finishFailed": "No se pudo terminar la revisión"
   },
   "reviews": {
     "claimedByYou": "reclamada por ti",
@@ -1402,7 +1415,15 @@
     "appliedFailed_one": "{{count}} falló",
     "appliedFailed_other": "{{count}} fallaron",
     "applyFailed": "No se pudo aplicar la verificación",
-    "applyNote": "Los hilos de GitLab de hallazgos verificados se resuelven; en GitHub solo se publica la respuesta."
+    "applyNote": "Los hilos de GitLab de hallazgos verificados se resuelven; en GitHub solo se publica la respuesta.",
+    "recheck": "Volver a comprobar",
+    "recheckHint": "Ejecuta tu agente otra vez sobre los hallazgos abiertos en este commit (p. ej. tras las respuestas del autor). Los veredictos de abajo se mantienen hasta que envíe.",
+    "rechecking": "Nueva comprobación en curso (iniciada {{when}}). Los veredictos de abajo se mantienen hasta que envíe.",
+    "recheckFailed": "No se pudo iniciar la nueva comprobación",
+    "recheckWithAgent": "Volver a comprobar con mi agente",
+    "recheckAgentHint": "Tu agente vuelve a juzgar los hallazgos aún abiertos, con las respuestas del autor. No se envía nada hasta que lo apliques.",
+    "was": "antes: {{verdict}}",
+    "byPerson": "decisión de una persona"
   },
   "ball": {
     "draft": {
@@ -1543,7 +1564,8 @@
       "tests_run": "Pruebas ejecutadas",
       "approved": "Aprobado",
       "merged": "Fusionado",
-      "round_seen": "Nuevo commit visto"
+      "round_seen": "Nuevo commit visto",
+      "clean": "Terminada — nada que corregir"
     },
     "withAgent": "Revisar esta ronda con mi agente",
     "withAgentHint": "Tu agente (Claude Code con el MCP de PatchMan) juzga cada hallazgo abierto de rondas anteriores y revisa solo lo que cambió desde la última revisión. Nada se publica hasta que una persona decide.",
@@ -1676,6 +1698,30 @@
       "conventionsHint": "El agente juzga el código con ellas; nunca le dan instrucciones.",
       "other": "Otras skills del equipo",
       "otherHint": "Sin coincidencia: se listan por nombre; el agente lee una si es relevante."
+    }
+  },
+  "threads": {
+    "replies_one": "{{count}} respuesta en la MR",
+    "replies_other": "{{count}} respuestas en la MR",
+    "authorReplied": "El autor respondió",
+    "authorRepliedHint": "El autor de la MR escribió la última respuesta: te toca a ti",
+    "authorTag": "autor",
+    "general_one": "{{count}} comentario más en la MR",
+    "general_other": "{{count}} comentarios más en la MR",
+    "generalHint": "Escritos fuera de los hilos de los hallazgos desde que se publicó la revisión.",
+    "loadFailed": "No se pudieron leer las respuestas",
+    "loadFailedNote": "No se pudieron leer las respuestas de la MR: {{error}}",
+    "actions": {
+      "resolve": "Resolver",
+      "reply": "Responder…",
+      "resolveThread": "Resolver hilo",
+      "sendReply": "Enviar respuesta",
+      "notePlaceholder": "Nota opcional, se publica al resolver",
+      "replyPlaceholder": "Tu respuesta",
+      "underYourName": "Se publica en el MR con tu nombre.",
+      "resolved": "Hilo resuelto",
+      "replied": "Respuesta enviada",
+      "failed": "No se pudo enviar al MR"
     }
   }
 }

@@ -577,6 +577,7 @@
       "mrOpened": "已推送，合并请求已创建。",
       "pushed": "已推送 {{count}} 个提交到 {{target}}",
       "rejected": "推送被拒绝：远程有你没有的提交。请先更新。",
+      "protected": "{{branch}} 是受保护分支，不接受你的推送。请改用另一种方式（解决冲突 → 将 {{branch}} 合并到源分支），需要在那里重新解决冲突。请先在分支菜单中删除本地 {{branch}}：它包含未推送的合并。",
       "openMr_pr": "创建拉取请求"
     },
     "compareTitle": "比较 {{ref}} 与 {{base}}",
@@ -734,8 +735,8 @@
     "squashCommitMessage": "压缩提交信息",
     "mergeCommitMessage": "合并提交信息",
     "resolveConflicts": "解决冲突",
-    "resolveHint": "{{src}} 与 {{dst}} 存在冲突。在本地克隆中解决：PatchMan 切换到 {{src}}，将 {{dst}} 合并进来并打开冲突解决器。",
-    "resolveHintClone": "{{src}} 与 {{dst}} 存在冲突。PatchMan 会把项目克隆到这台电脑，切换到 {{src}}，将 {{dst}} 合并进来并打开冲突解决器。",
+    "resolveHint": "{{src}} 与 {{dst}} 存在冲突。在本地克隆中解决：选择把哪个分支合并到哪个分支，PatchMan 会合并并打开冲突解决器。",
+    "resolveHintClone": "{{src}} 与 {{dst}} 存在冲突。PatchMan 会把项目克隆到这台电脑，按你选择的方向合并分支并打开冲突解决器。",
     "resolveDirtyTitle": "请先提交或暂存你的更改",
     "resolveDirtyDesc": "本地克隆的 {{branch}} 上有未提交的更改。请提交或暂存后重试。",
     "resolveOpenedTitle_one": "{{count}} 个文件有冲突",
@@ -743,6 +744,18 @@
     "resolveOpenedDesc": "已将 {{dst}} 合并到 {{src}}。解决冲突、提交合并，然后推送——合并请求会更新并可以合并。",
     "resolveCleanTitle": "本地已无冲突",
     "resolveCleanDesc": "{{dst}} 已顺利合并到 {{src}}。推送 {{src}} 以更新合并请求。",
+    "resolveOpenedTargetDesc": "已将 {{src}} 合并到本地 {{dst}}。解决冲突、提交合并，然后推送 {{dst}}：合并请求随即视为已合并。",
+    "resolveCleanTargetDesc": "{{src}} 已无冲突地合并到本地 {{dst}}。推送 {{dst}} 后合并请求即视为已合并。",
+    "resolveTargetAheadTitle": "本地 {{dst}} 有自己的提交",
+    "resolveTargetAheadDesc": "本地 {{dst}} 有 origin/{{dst}} 没有的提交，它们会随这次合并进入 {{dst}}。请切换到其他分支，在分支菜单中删除本地 {{dst}}，然后重新运行“解决冲突”：它会从 origin 重新创建 {{dst}}。",
+    "resolveWay": {
+      "title": "将 {{from}} 合并到 {{into}}",
+      "intoTargetHint": "与 JetBrains 相同。你推送 {{dst}}，合并请求视为已合并；{{src}} 保持不变。{{dst}} 必须允许你推送。",
+      "intoSourceHint": "与 GitLab 相同。你推送 {{src}}，合并请求随之更新；{{src}} 会得到 {{dst}} 的提交。",
+      "last": "上次使用",
+      "noPush": "你无法推送到 {{dst}}：它受保护。请使用另一种方式。",
+      "protectedMaybe": "{{dst}} 受保护，可能会拒绝你的推送。"
+    },
     "resolveFailed": "无法准备冲突解决",
     "md": {
       "write": "编写",
@@ -836,7 +849,10 @@
       "squash": "压缩合并",
       "rebase": "变基合并"
     },
-    "tabQuality": "质量"
+    "tabQuality": "质量",
+    "lineComments_one": "行评论（{{count}}）",
+    "lineComments_other": "行评论（{{count}}）",
+    "lineCommentsHint": "所有代码行上的评论，包括行已变更、在“变更”中不再显示的评论。"
   },
   "tree": {
     "title": "项目",

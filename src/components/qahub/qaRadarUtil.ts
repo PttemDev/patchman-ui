@@ -1,13 +1,14 @@
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  AlertOctagon, Bot, Clock, ListChecks, FileStack, FlaskConical, GitMerge, TicketX, Unlink, type LucideIcon,
+  AlertOctagon, Bot, Clock, ListChecks, FileStack, FlaskConical, GitMerge, MessageSquareReply, TicketX, Unlink, type LucideIcon,
 } from 'lucide-react';
 import type { QABall, QAInboxItem, QARadarMR, QASignalKind } from '@/types';
 
 // Signal look: icon + tone. Tones map to Tailwind classes with dark variants.
 export const SIGNAL_META: Record<QASignalKind, { icon: LucideIcon; tone: string }> = {
   stuck: { icon: AlertOctagon, tone: 'border-red-500/40 bg-red-500/10 text-red-600 dark:text-red-400' },
+  authorReplied: { icon: MessageSquareReply, tone: 'border-indigo-500/40 bg-indigo-500/10 text-indigo-700 dark:text-indigo-400' },
   unverifiedFixes: { icon: ListChecks, tone: 'border-teal-500/40 bg-teal-500/10 text-teal-700 dark:text-teal-400' },
   awaitingReview: { icon: Clock, tone: 'border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-400' },
   noJira: { icon: Unlink, tone: 'border-orange-500/40 bg-orange-500/10 text-orange-700 dark:text-orange-400' },

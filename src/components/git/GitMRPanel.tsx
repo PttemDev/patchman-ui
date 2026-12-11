@@ -2,7 +2,7 @@ import { Suspense, useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   AlertTriangle, Check, ExternalLink, GitBranch, GitMerge, GitPullRequest, Loader2, MessageSquare,
-  Plus, RefreshCw, Search, ThumbsUp, UserPlus, X, Download, PanelLeftOpen, Pencil, Clock,
+  Plus, RefreshCw, Search, ThumbsUp, UserPlus, X, Download, PanelLeftOpen, Pencil, Clock, ChevronDown,
 } from 'lucide-react';
 import { gitAPI, qaAPI } from '@/services/api';
 import { lazyWithReload } from '@/lib/lazyWithReload';
@@ -16,6 +16,7 @@ import { MarkdownView } from '@/components/notes/MarkdownView';
 import { Switch } from '@/components/ui/switch';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { useToast } from '@/components/ui/use-toast';
 import { confirmDialog } from '@/components/ui/confirm';
 import { cn } from '@/lib/utils';
@@ -38,6 +39,79 @@ type Filter = 'opened' | 'review' | 'created' | 'assigned' | 'merged' | 'all';
 
 interface PendingComment { file: GitFileDiff; line: LineRef; body: string }
 
+/** How "Resolve conflicts" merges: the source into the target (JetBrains:
+ * push the target, the source stays clean) or the target into the source
+ * (GitLab: push the source, the MR updates). */
+export type ResolveWay = 'intoTarget' | 'intoSource';
+const RESOLVE_WAY_KEY = 'patchman.git.resolveWay';
+function lastResolveWay(): ResolveWay | null {
+  try { const v = localStorage.getItem(RESOLVE_WAY_KEY); return v === 'intoTarget' || v === 'intoSource' ? v : null; } catch { return null; }
+}
+function rememberResolveWay(v: ResolveWay) {
+  try { localStorage.setItem(RESOLVE_WAY_KEY, v); } catch { /* ignore */ }
+}
+
+type BranchAccess = { protected: boolean; canPush: boolean | null };
+
+/** "Resolve conflicts": two ways to merge. Merging into the target needs a
+ * push to it, so the target's protection is asked when the menu opens: a
+ * branch this user can't push to disables that way, a protected one whose
+ * rules can't be read (GitHub) gets a warning. */
+function ResolveConflictsMenu({ connId, project, mr, disabled, resolving, onResolve }: {
+  connId: string;
+  project: string;
+  mr: GitMRDetail;
+  disabled: boolean;
+  resolving: boolean;
+  onResolve: (way: ResolveWay) => void;
+}) {
+  const { t } = useTranslation('git');
+  const [access, setAccess] = useState<BranchAccess | null>(null);
+  const [asked, setAsked] = useState('');
+  const ask = () => {
+    const key = `${connId}:${project}:${mr.targetBranch}`;
+    if (asked === key) return;
+    setAsked(key);
+    setAccess(null);
+    gitAPI.branchAccess(connId, { project, branch: mr.targetBranch })
+      .then((res) => setAccess(res.data as BranchAccess))
+      .catch(() => setAsked('')); // unknown: no warning, try again next time
+  };
+  const noPush = access?.canPush === false;
+  return (
+    <DropdownMenu onOpenChange={(o) => { if (o) ask(); }}>
+      <DropdownMenuTrigger asChild>
+        <Button size="sm" variant="outline" className="h-7 gap-1 border-red-500/40 text-xs text-red-600 hover:text-red-600 dark:text-red-400"
+          disabled={disabled}>
+          {resolving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <GitMerge className="h-3.5 w-3.5" />}
+          {t('mr.resolveConflicts')}<ChevronDown className="h-3 w-3" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-80">
+        {(['intoTarget', 'intoSource'] as const).map((way) => {
+          const into = way === 'intoTarget' ? mr.targetBranch : mr.sourceBranch;
+          const from = way === 'intoTarget' ? mr.sourceBranch : mr.targetBranch;
+          const blocked = way === 'intoTarget' && noPush;
+          const warn = way === 'intoTarget' && !noPush && access?.protected && access.canPush === null;
+          return (
+            <DropdownMenuItem key={way} className="flex-col items-start gap-0.5" disabled={blocked}
+              onSelect={() => { rememberResolveWay(way); onResolve(way); }}>
+              <span className="flex w-full items-center gap-1.5 text-xs font-medium">
+                <GitMerge className="h-3.5 w-3.5 shrink-0" />
+                <span className="min-w-0 truncate">{t('mr.resolveWay.title', { from, into })}</span>
+                {lastResolveWay() === way && <Check className="ml-auto h-3 w-3 shrink-0 text-muted-foreground" aria-label={t('mr.resolveWay.last')} />}
+              </span>
+              <span className="text-[11px] leading-snug text-muted-foreground">{t(`mr.resolveWay.${way}Hint`, { src: mr.sourceBranch, dst: mr.targetBranch })}</span>
+              {blocked && <span className="flex items-start gap-1 text-[11px] leading-snug text-red-600 dark:text-red-400"><AlertTriangle className="mt-px h-3 w-3 shrink-0" />{t('mr.resolveWay.noPush', { dst: mr.targetBranch })}</span>}
+              {warn && <span className="flex items-start gap-1 text-[11px] leading-snug text-amber-700 dark:text-amber-400"><AlertTriangle className="mt-px h-3 w-3 shrink-0" />{t('mr.resolveWay.protectedMaybe', { dst: mr.targetBranch })}</span>}
+            </DropdownMenuItem>
+          );
+        })}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
 // Merge requests (GitLab) / pull requests (GitHub) for the selected project (GIT_IDE_PLAN §I): list
 // with filters, then Overview (description, pipeline, approvals, threads)
 // and Changes (diff with inline threads, "Start review" batching).
@@ -51,8 +125,8 @@ export function GitMRPanel({ connId, project, canWrite, localRepo, currentBranch
   currentBranch?: string;
   defaultBranch?: string;
   onCheckedOut?: (branch: string) => void;
-  /** Desktop: merge the target into the source on the local clone and open the resolver. */
-  onResolveConflicts?: (sourceBranch: string, targetBranch: string) => void;
+  /** Desktop: merge one branch into the other on the local clone and open the resolver. */
+  onResolveConflicts?: (sourceBranch: string, targetBranch: string, way: ResolveWay) => void;
   resolving?: boolean;
   hasLocalClone?: boolean;
 }) {
@@ -178,7 +252,7 @@ export function MRDetail({ connId, project, iid, canWrite, localRepo, onChanged,
   localRepo?: { id: string; connectionId: string } | null;
   onChanged: () => void;
   onCheckedOut?: (branch: string) => void;
-  onResolveConflicts?: (sourceBranch: string, targetBranch: string) => void;
+  onResolveConflicts?: (sourceBranch: string, targetBranch: string, way: ResolveWay) => void;
   resolving?: boolean;
   hasLocalClone?: boolean;
 }) {
@@ -350,11 +424,8 @@ export function MRDetail({ connId, project, iid, canWrite, localRepo, onChanged,
             <span className="min-w-0 flex-1 text-muted-foreground">
               {t(hasLocalClone ? 'mr.resolveHint' : 'mr.resolveHintClone', { src: mr.sourceBranch, dst: mr.targetBranch })}
             </span>
-            <Button size="sm" variant="outline" className="h-7 gap-1 border-red-500/40 text-xs text-red-600 hover:text-red-600 dark:text-red-400"
-              disabled={!!busy || resolving} onClick={() => onResolveConflicts(mr.sourceBranch, mr.targetBranch)}>
-              {resolving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <GitMerge className="h-3.5 w-3.5" />}
-              {t('mr.resolveConflicts')}
-            </Button>
+            <ResolveConflictsMenu connId={connId} project={project} mr={mr} disabled={!!busy || !!resolving} resolving={!!resolving}
+              onResolve={(way) => onResolveConflicts(mr.sourceBranch, mr.targetBranch, way)} />
           </div>
         )}
         <div className="flex flex-wrap items-center gap-1.5">
@@ -410,6 +481,29 @@ export function MRDetail({ connId, project, iid, canWrite, localRepo, onChanged,
               onReply={(id, b) => act('reply', () => gitAPI.replyMRDiscussion(connId, project, iid, id, b))}
               onResolve={(id, r) => act('resolve', () => gitAPI.resolveMRDiscussion(connId, project, iid, id, r))} />
           ))}
+          {/* Line comments, all in one place: in Changes a thread shows only
+              under a line that is still in the current diff, so one whose line
+              changed since (outdated) has nowhere else to appear. */}
+          {inline.length > 0 && (
+            <details className="rounded-md border bg-muted/10 p-2 text-xs" open={inline.some((d) => d.resolvable && !d.resolved)}>
+              <summary className="cursor-pointer font-medium">{t('mr.lineComments', { count: inline.length })}</summary>
+              <p className="mt-1 text-[11px] text-muted-foreground">{t('mr.lineCommentsHint')}</p>
+              <div className="mt-2 space-y-2">
+                {inline.map((d) => {
+                  const p = d.position;
+                  const ln = p?.newLine ?? p?.oldLine;
+                  return (
+                    <div key={d.id} className="space-y-1">
+                      <div className="font-mono text-[11px] text-muted-foreground">{p?.newPath || p?.oldPath}{ln ? `:${ln}` : ''}</div>
+                      <Thread d={d} canReply={canWrite} {...noteActions}
+                        onReply={(id, b) => act('reply', () => gitAPI.replyMRDiscussion(connId, project, iid, id, b))}
+                        onResolve={(id, r) => act('resolve', () => gitAPI.resolveMRDiscussion(connId, project, iid, id, r))} />
+                    </div>
+                  );
+                })}
+              </div>
+            </details>
+          )}
           {canWrite && <Composer immediate={false} onSubmit={(b) => act('note', () => gitAPI.createMRDiscussion(connId, project, iid, { body: b }))} />}
           </div>
         </div>

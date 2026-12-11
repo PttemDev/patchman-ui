@@ -168,6 +168,10 @@
       "on": "Activado: los agentes necesitan tu OK (se pregunta en el cliente o queda pendiente en CR + QA Hub → Ajustes).",
       "off": "Desactivado: los agentes aplican directamente los cambios de configuración de CR + QA (vínculos, umbrales, programaciones, canales, conexiones de Jira).",
       "failed": "No se pudo guardar"
+    },
+    "lean": {
+      "title": "Modo de herramientas ligero",
+      "description": "El cliente solo ve unas pocas herramientas más find_tools y call_tool, que llegan a todas las demás. Ahorra la mayor parte de los ~28K tokens de definiciones en clientes que cargan todas las herramientas al inicio (Claude Code ya las difiere). Se aplica a las configuraciones que copies abajo (URL ?tools=lean, puente --lean); vuelve a añadir el servidor en tu cliente tras cambiarlo."
     }
   },
   "data": {

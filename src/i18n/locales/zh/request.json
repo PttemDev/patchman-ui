@@ -69,7 +69,8 @@
     "body": "正文",
     "auth": "鉴权",
     "preRequest": "预请求",
-    "tests": "测试"
+    "tests": "测试",
+    "hasContent": "有内容"
   },
   "toolbar": {
     "proxy": "Proxy",

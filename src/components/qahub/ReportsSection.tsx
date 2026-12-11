@@ -13,7 +13,7 @@ import { SIGNAL_KINDS } from './qaRadarUtil';
 // Signal palette (distinct hues, readable in both themes).
 const SIGNAL_COLORS: Record<string, string> = {
   stuck: '#ef4444', awaitingReview: '#f59e0b', noJira: '#f97316', jiraMismatch: '#d946ef',
-  noTests: '#eab308', large: '#0ea5e9', collision: '#8b5cf6', aiAssisted: '#64748b',
+  noTests: '#eab308', large: '#0ea5e9', collision: '#8b5cf6', aiAssisted: '#64748b', authorReplied: '#6366f1', unverifiedFixes: '#14b8a6',
 };
 const SEV = ['blocker', 'major', 'minor', 'nit'] as const;
 const DECISIONS = [

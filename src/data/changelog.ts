@@ -7,6 +7,49 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.85.0',
+    date: '2026-12-11',
+    title: 'See which request is open, edit one environment variable over MCP, security fixes',
+    changes: [
+      'Security: an AI agent could read a secret environment variable. update_environment\'s reply showed secret values, and a secret sent back as *** without the secret flag became a plain variable the next read showed. Both are fixed: agents see secrets as *** unless the environment\'s owner allows them, and an agent can no longer turn a secret into a plain variable.',
+      'Security: a variable whose value was a number or true/false could make an environment\'s secrets show unmasked to agents and viewers. Such values are now read as text, and a list that can\'t be read is never shown.',
+      'MCP: update_environment can add, change or remove single variables with set and remove; every other variable stays as it is. Sending *** back keeps a secret\'s stored value.',
+      'Collections: the request open in the active tab is highlighted in the sidebar. When you switch tabs, its collection and folders open and it scrolls into view.',
+      'Request tabs: Body, Auth, Pre-request and Tests show a dot when they have content, the way Params and Headers show a count.',
+      'Signed-in devices: AI agent (MCP) calls no longer add a nameless device to the list on every call, and the ones they added are removed when the server starts.',
+    ],
+  },
+  {
+    version: '1.84.0',
+    date: '2026-12-09',
+    title: 'CR + QA Hub: replies and decisions on findings, two ways to resolve MR conflicts',
+    changes: [
+      'CR + QA Hub: replies to PatchMan\'s findings on the MR are now shown. The Radar marks an MR whose author answered, your Inbox gets the reply, the Code tab lists the MR\'s line comments, and the agent reads the replies as claims to check against the code.',
+      'CR + QA Hub: decide each finding yourself, whatever the agent said: resolve its thread on the MR, or reply on it.',
+      'CR + QA Hub: run a fix check again with "Re-check". The new verdicts are merged in and the earlier one stays visible.',
+      'CR + QA Hub: when the MR author answers every open thread, it becomes the reviewer\'s turn.',
+      'CR + QA Hub: a review can no longer be discarded once any of its findings is posted on the MR.',
+      'CR + QA Hub: the agent card no longer stays on "running" after the agent has finished, and the agent\'s prompt is no longer garbled in the terminal (it lacked a UTF-8 locale).',
+      'Desktop: Inbox notifications and the menu-bar count keep working while the window is closed to the menu bar.',
+      'Git: "Resolve conflicts" on an MR now offers two ways. "Merge the source into the target" works like JetBrains: it merges your branch into a local copy of the target and you push the target, so the target\'s commits never reach your branch. "Merge the target into the source" works like GitLab, as before. The last way you used is remembered.',
+      'Git: before you pick a way, PatchMan checks the target branch. On GitLab, if you can\'t push to it, merging into the target is turned off; a protected GitHub branch shows a warning.',
+      'Git: when a push is refused because the branch is protected, the push dialog says so and suggests the other way.',
+    ],
+  },
+  {
+    version: '1.83.0',
+    date: '2026-12-07',
+    title: 'MCP lean mode and shorter data replies, a cleaner Audit Logs panel, finishing a review with nothing to fix',
+    changes: [
+      'MCP lean mode: an agent can load 8 core tools and find the rest with find_tools, then run them with call_tool. The first load drops from about 30K to about 4K tokens. Turn it on per client in Settings → MCP, with ?tools=lean on the MCP URL or with --lean on patchman-local.',
+      'MCP: data replies (database rows, Elasticsearch hits, Kafka and Pub/Sub messages, Cloud Logging entries, NRQL rows) are compact by default. Long values are cut, repeated log messages are grouped, and the reply says what was left out and the exact call that returns the rest. detail=full returns everything, detail=summary only counts.',
+      'MCP: run_db_query returns 50 rows by default instead of 500. An explicit limit still wins.',
+      'Audit Logs: one list instead of two tabs, without the user id line. It fills the panel, shows the real total with Load more, and has filters for action and resource. Click a row for its details.',
+      'Audit Logs: entries no longer show "unknown"; every action is named after what it changed.',
+      'CR + QA Hub: a review with nothing to fix can be finished with "Finish — nothing to fix", optionally leaving a "no issues found" note on the MR. The MR then leaves your Inbox until it gets a new commit.',
+    ],
+  },
+  {
     version: '1.82.0',
     date: '2026-12-04',
     title: 'MCP: run saved requests, checked request bodies, local file fields',

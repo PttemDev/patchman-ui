@@ -69,7 +69,8 @@
     "body": "Cuerpo",
     "auth": "Autorización",
     "preRequest": "Pre-solicitud",
-    "tests": "Pruebas"
+    "tests": "Pruebas",
+    "hasContent": "tiene contenido"
   },
   "toolbar": {
     "proxy": "Proxy",

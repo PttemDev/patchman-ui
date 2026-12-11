@@ -1,46 +1,28 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import {
-  Shield,
-  Activity,
-  Clock,
-  User,
-  FileText,
-  RefreshCw,
-  ChevronRight,
-} from 'lucide-react';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Shield, RefreshCw, ChevronDown, ChevronRight } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { ScrollArea } from '@/components/ui/scroll-area';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { auditAPI } from '@/services/api';
 import type { AuditLog } from '@/types';
 
-interface ActivityItem {
-  id: string;
-  userId: string;
-  action: string;
-  resource: string;
-  resourceId: string;
-  details: string;
-  createdAt: string;
-}
+const PAGE_SIZE = 50;
+const ALL = '__all__';
 
-const actionColors: Record<string, 'default' | 'success' | 'destructive' | 'warning' | 'info' | 'secondary'> = {
+type Variant = 'default' | 'success' | 'destructive' | 'warning' | 'info' | 'secondary';
+
+const actionColors: Record<string, Variant> = {
   create: 'success',
-  created: 'success',
   update: 'info',
-  updated: 'info',
   delete: 'destructive',
-  deleted: 'destructive',
-  execute: 'warning',
-  executed: 'warning',
+  execut: 'warning',
   login: 'secondary',
   logout: 'secondary',
 };
 
-function getActionVariant(action: string): 'default' | 'success' | 'destructive' | 'warning' | 'info' | 'secondary' {
+function getActionVariant(action: string): Variant {
   const lower = action.toLowerCase();
   for (const [key, variant] of Object.entries(actionColors)) {
     if (lower.includes(key)) return variant;
@@ -49,55 +31,215 @@ function getActionVariant(action: string): 'default' | 'success' | 'destructive'
 }
 
 function formatTimestamp(dateStr: string, t: TFunction<'audit'>): string {
-  try {
-    const date = new Date(dateStr);
-    const now = new Date();
-    const diffMs = now.getTime() - date.getTime();
-    const diffMins = Math.floor(diffMs / 60000);
-    const diffHours = Math.floor(diffMins / 60);
-    const diffDays = Math.floor(diffHours / 24);
-
-    if (diffMins < 1) return t('time.justNow');
-    if (diffMins < 60) return t('time.minutesAgo', { count: diffMins });
-    if (diffHours < 24) return t('time.hoursAgo', { count: diffHours });
-    if (diffDays < 7) return t('time.daysAgo', { count: diffDays });
-    return date.toLocaleDateString();
-  } catch {
-    return dateStr;
-  }
+  const date = new Date(dateStr);
+  if (Number.isNaN(date.getTime())) return dateStr;
+  const diffMins = Math.floor((Date.now() - date.getTime()) / 60000);
+  const diffHours = Math.floor(diffMins / 60);
+  const diffDays = Math.floor(diffHours / 24);
+  if (diffMins < 1) return t('time.justNow');
+  if (diffMins < 60) return t('time.minutesAgo', { count: diffMins });
+  if (diffHours < 24) return t('time.hoursAgo', { count: diffHours });
+  if (diffDays < 7) return t('time.daysAgo', { count: diffDays });
+  return date.toLocaleDateString();
 }
 
-function AuditLogsTab() {
+// Older rows were stored as "unknown" when the BE's route table missed the
+// path; name them from the stored "METHOD /api/<resource>/…" line instead.
+// (The BE names new rows from the route template, so this is only for
+// history.)
+function resourceLabel(log: Pick<AuditLog, 'resource' | 'details'>): string {
+  if (log.resource && log.resource !== 'unknown') return log.resource;
+  const path = (log.details ?? '').split(' ')[1] ?? '';
+  const seg = path.replace(/^\/api\//, '').split('/').find((s) => s && !s.startsWith(':'));
+  if (!seg) return log.resource || '—';
+  // Same plural trim as the BE's singular() in middleware/audit.go.
+  const name = seg.replace(/-/g, '_');
+  if (name.length <= 3) return name;
+  if (name.endsWith('ies')) return name.slice(0, -3) + 'y';
+  if (/(ches|shes|sses|xes)$/.test(name)) return name.slice(0, -2);
+  if (name.endsWith('s') && !name.endsWith('ss') && !name.endsWith('us')) return name.slice(0, -1);
+  return name;
+}
+
+function DetailRow({ label, value }: { label: string; value?: string }) {
+  if (!value) return null;
+  return (
+    <div className="flex gap-2 text-[10px]">
+      <span className="text-muted-foreground shrink-0 w-16">{label}</span>
+      <span className="font-mono break-all select-text">{value}</span>
+    </div>
+  );
+}
+
+function AuditRow({ log }: { log: AuditLog }) {
+  const { t } = useTranslation('audit');
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="rounded-md border bg-card hover:bg-accent/50 transition-colors">
+      <button
+        type="button"
+        className="w-full text-left p-2"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+      >
+        <div className="flex items-center gap-2">
+          {open ? (
+            <ChevronDown className="h-3 w-3 text-muted-foreground shrink-0" />
+          ) : (
+            <ChevronRight className="h-3 w-3 text-muted-foreground shrink-0" />
+          )}
+          <Badge variant={getActionVariant(log.action)} className="text-[10px] px-1.5 py-0 shrink-0">
+            {log.action}
+          </Badge>
+          <span className="text-xs font-medium truncate flex-1">{resourceLabel(log)}</span>
+          <span className="text-[10px] text-muted-foreground shrink-0">
+            {formatTimestamp(log.createdAt, t)}
+          </span>
+        </div>
+        {!open && log.details && (
+          <p className="text-[10px] text-muted-foreground mt-1 truncate pl-5">{log.details}</p>
+        )}
+      </button>
+      {open && (
+        <div className="px-2 pb-2 pl-7 space-y-0.5">
+          <DetailRow label={t('detail.time')} value={new Date(log.createdAt).toLocaleString()} />
+          <DetailRow label={t('detail.request')} value={log.details} />
+          <DetailRow label={t('detail.resourceId')} value={log.resourceId} />
+          <DetailRow label={t('detail.ip')} value={log.ipAddress} />
+          <DetailRow label={t('detail.userAgent')} value={log.userAgent} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function AuditPanel() {
   const { t } = useTranslation('audit');
   const [logs, setLogs] = useState<AuditLog[]>([]);
+  const [total, setTotal] = useState<number | null>(null);
+  const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(false);
+  const [action, setAction] = useState('');
+  const [resource, setResource] = useState('');
+  const [facets, setFacets] = useState<{ actions: string[]; resources: string[] }>({ actions: [], resources: [] });
 
-  const fetchLogs = useCallback(async () => {
-    setLoading(true);
+  const fetchFacets = useCallback(async () => {
     try {
-      const response = await auditAPI.logs();
-      const logs = response.data?.data ?? response.data;
-      setLogs(Array.isArray(logs) ? logs : []);
+      // The api client unwraps a lone {"data": …} envelope.
+      const res = await auditAPI.facets();
+      const d = res.data;
+      setFacets({ actions: d?.actions ?? [], resources: d?.resources ?? [] });
     } catch {
-      setLogs([]);
+      setFacets({ actions: [], resources: [] });
     }
-    setLoading(false);
   }, []);
 
+  // Only the latest request may update the list: a slow reply for an older
+  // filter must not overwrite the current one.
+  const reqSeq = useRef(0);
+
+  const fetchPage = useCallback(
+    async (p: number) => {
+      const seq = ++reqSeq.current;
+      setLoading(true);
+      try {
+        const params: Record<string, string> = { page: String(p), pageSize: String(PAGE_SIZE) };
+        if (action) params.action = action;
+        if (resource) params.resource = resource;
+        const res = await auditAPI.logs(params);
+        const rows = res.data?.data;
+        const list: AuditLog[] = Array.isArray(rows) ? rows : [];
+        if (seq !== reqSeq.current) return;
+        // New rows arriving between pages shift the offset; skip ids we have.
+        setLogs((prev) => {
+          if (p === 1) return list;
+          const seen = new Set(prev.map((l) => l.id));
+          return [...prev, ...list.filter((l) => !seen.has(l.id))];
+        });
+        const tot = res.data?.pagination?.total;
+        setTotal(typeof tot === 'number' ? tot : null);
+        setPage(p);
+      } catch {
+        if (seq === reqSeq.current && p === 1) {
+          setLogs([]);
+          setTotal(null);
+        }
+      } finally {
+        if (seq === reqSeq.current) setLoading(false);
+      }
+    },
+    [action, resource],
+  );
+
   useEffect(() => {
-    fetchLogs();
-  }, [fetchLogs]);
+    fetchPage(1);
+  }, [fetchPage]);
+
+  useEffect(() => {
+    fetchFacets();
+  }, [fetchFacets]);
+
+  const refresh = () => {
+    fetchFacets();
+    fetchPage(1);
+  };
+
+  const hasMore = total !== null && logs.length < total;
 
   return (
-    <div className="space-y-2">
+    <div className="p-2 space-y-2">
       <div className="flex items-center justify-between">
         <span className="text-xs text-muted-foreground">
-          {t(logs.length === 1 ? 'logs.countOne' : 'logs.countOther', { count: logs.length })}
+          {total === null
+            ? t(logs.length === 1 ? 'logs.countOne' : 'logs.countOther', { count: logs.length })
+            : t('logs.shownOf', { shown: logs.length, total })}
         </span>
-        <Button variant="ghost" size="icon" className="h-6 w-6" onClick={fetchLogs} disabled={loading}>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="h-6 w-6"
+          onClick={refresh}
+          disabled={loading}
+          aria-label={t('refresh')}
+        >
           <RefreshCw className={`h-3 w-3 ${loading ? 'animate-spin' : ''}`} />
         </Button>
       </div>
+
+      {facets.actions.length > 0 && (
+        <div className="flex flex-wrap gap-1">
+          {['', ...facets.actions].map((a) => (
+            <button
+              key={a || ALL}
+              type="button"
+              onClick={() => setAction(a)}
+              className={`text-[10px] px-2 py-0.5 rounded-full border transition-colors ${
+                action === a ? 'bg-primary text-primary-foreground border-primary' : 'hover:bg-accent'
+              }`}
+            >
+              {a || t('filters.allActions')}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {facets.resources.length > 0 && (
+        <Select value={resource || ALL} onValueChange={(v) => setResource(v === ALL ? '' : v)}>
+          <SelectTrigger className="h-7 text-xs">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={ALL} className="text-xs">
+              {t('filters.allResources')}
+            </SelectItem>
+            {facets.resources.map((r) => (
+              <SelectItem key={r} value={r} className="text-xs">
+                {r === 'unknown' ? t('filters.other') : r}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      )}
 
       {loading && logs.length === 0 ? (
         <div className="flex items-center justify-center py-8">
@@ -109,160 +251,23 @@ function AuditLogsTab() {
           <p className="text-xs text-muted-foreground">{t('logs.empty')}</p>
         </div>
       ) : (
-        <ScrollArea className="h-[calc(100vh-300px)] min-h-[200px]">
-          <div className="space-y-1 pr-2">
-            {logs.map((log) => (
-              <div
-                key={log.id}
-                className="p-2 rounded-md border bg-card hover:bg-accent/50 transition-colors"
-              >
-                <div className="flex items-center gap-2">
-                  <Badge
-                    variant={getActionVariant(log.action)}
-                    className="text-[10px] px-1.5 py-0 shrink-0"
-                  >
-                    {log.action}
-                  </Badge>
-                  <span className="text-xs font-medium truncate flex-1">
-                    {log.resource}
-                  </span>
-                  <span className="text-[10px] text-muted-foreground shrink-0">
-                    {formatTimestamp(log.createdAt, t)}
-                  </span>
-                </div>
-                {log.details && (
-                  <p className="text-[10px] text-muted-foreground mt-1 truncate">
-                    {log.details}
-                  </p>
-                )}
-                <div className="flex items-center gap-3 mt-1">
-                  <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
-                    <User className="h-2.5 w-2.5" />
-                    <span>{log.userId}</span>
-                  </div>
-                  {log.ipAddress && (
-                    <span className="text-[10px] text-muted-foreground">
-                      {log.ipAddress}
-                    </span>
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
-        </ScrollArea>
-      )}
-    </div>
-  );
-}
-
-function ActivityFeedTab() {
-  const { t } = useTranslation('audit');
-  const [activities, setActivities] = useState<ActivityItem[]>([]);
-  const [loading, setLoading] = useState(false);
-
-  const fetchActivity = useCallback(async () => {
-    setLoading(true);
-    try {
-      const response = await auditAPI.activity();
-      const items = response.data?.data ?? response.data;
-      setActivities(Array.isArray(items) ? items : []);
-    } catch {
-      setActivities([]);
-    }
-    setLoading(false);
-  }, []);
-
-  useEffect(() => {
-    fetchActivity();
-  }, [fetchActivity]);
-
-  return (
-    <div className="space-y-2">
-      <div className="flex items-center justify-between">
-        <span className="text-xs text-muted-foreground">
-          {t(activities.length === 1 ? 'activity.countOne' : 'activity.countOther', { count: activities.length })}
-        </span>
-        <Button variant="ghost" size="icon" className="h-6 w-6" onClick={fetchActivity} disabled={loading}>
-          <RefreshCw className={`h-3 w-3 ${loading ? 'animate-spin' : ''}`} />
-        </Button>
-      </div>
-
-      {loading && activities.length === 0 ? (
-        <div className="flex items-center justify-center py-8">
-          <div className="h-4 w-4 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+        <div className="space-y-1">
+          {logs.map((log) => (
+            <AuditRow key={log.id} log={log} />
+          ))}
+          {hasMore && (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="w-full h-7 text-xs"
+              onClick={() => fetchPage(page + 1)}
+              disabled={loading}
+            >
+              {t('loadMore')}
+            </Button>
+          )}
         </div>
-      ) : activities.length === 0 ? (
-        <div className="text-center py-8">
-          <Activity className="h-8 w-8 mx-auto text-muted-foreground/40 mb-2" />
-          <p className="text-xs text-muted-foreground">{t('activity.empty')}</p>
-        </div>
-      ) : (
-        <ScrollArea className="h-[calc(100vh-300px)] min-h-[200px]">
-          <div className="space-y-1 pr-2">
-            {activities.map((item) => (
-              <div
-                key={item.id}
-                className="p-2 rounded-md hover:bg-accent/50 transition-colors flex items-start gap-2"
-              >
-                <div className="mt-0.5 p-1 rounded-full bg-muted shrink-0">
-                  <ChevronRight className="h-2.5 w-2.5 text-muted-foreground" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-1.5">
-                    <Badge
-                      variant={getActionVariant(item.action)}
-                      className="text-[10px] px-1.5 py-0"
-                    >
-                      {item.action}
-                    </Badge>
-                    <span className="text-xs truncate">
-                      {item.resource}
-                    </span>
-                  </div>
-                  {item.details && (
-                    <p className="text-[10px] text-muted-foreground mt-0.5 truncate">
-                      {item.details}
-                    </p>
-                  )}
-                  <div className="flex items-center gap-2 mt-0.5">
-                    <Clock className="h-2.5 w-2.5 text-muted-foreground" />
-                    <span className="text-[10px] text-muted-foreground">
-                      {formatTimestamp(item.createdAt, t)}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </ScrollArea>
       )}
-    </div>
-  );
-}
-
-export function AuditPanel() {
-  const { t } = useTranslation('audit');
-  return (
-    <div className="p-2">
-      <Tabs defaultValue="audit">
-        <TabsList className="w-full h-auto flex-wrap gap-0.5 p-1">
-          <TabsTrigger value="audit" className="text-sm h-6 px-2 flex-1 min-w-0">
-            <Shield className="h-3 w-3 mr-1 shrink-0" />
-            {t('tabs.auditLogs')}
-          </TabsTrigger>
-          <TabsTrigger value="activity" className="text-sm h-6 px-2 flex-1 min-w-0">
-            <Activity className="h-3 w-3 mr-1 shrink-0" />
-            {t('tabs.activity')}
-          </TabsTrigger>
-        </TabsList>
-
-        <TabsContent value="audit">
-          <AuditLogsTab />
-        </TabsContent>
-        <TabsContent value="activity">
-          <ActivityFeedTab />
-        </TabsContent>
-      </Tabs>
     </div>
   );
 }

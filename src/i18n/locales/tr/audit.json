@@ -1,18 +1,24 @@
 {
-  "tabs": {
-    "auditLogs": "Denetim Kayıtları",
-    "activity": "Etkinlik"
-  },
   "logs": {
     "countOne": "{{count}} kayıt",
     "countOther": "{{count}} kayıt",
+    "shownOf": "{{total}} kayıttan {{shown}}",
     "empty": "Denetim kaydı yok"
   },
-  "activity": {
-    "countOne": "{{count}} etkinlik",
-    "countOther": "{{count}} etkinlik",
-    "empty": "Son etkinlik yok"
+  "filters": {
+    "allActions": "Tümü",
+    "allResources": "Tüm kaynaklar",
+    "other": "Diğer"
   },
+  "detail": {
+    "time": "Zaman",
+    "request": "İstek",
+    "resourceId": "ID",
+    "ip": "IP",
+    "userAgent": "İstemci"
+  },
+  "loadMore": "Daha fazla yükle",
+  "refresh": "Yenile",
   "time": {
     "justNow": "az önce",
     "minutesAgo": "{{count}} dk önce",

@@ -56,7 +56,7 @@ import { ResponsePanel } from '@/components/response/ResponsePanel';
 import { CodeGenDialog } from '@/components/codegen/CodeGenDialog';
 import { SaveToCollectionDialog } from './SaveToCollectionDialog';
 import { TerminalTabPanel } from '@/components/terminal/TerminalTabPanel';
-import type { Tab } from '@/types';
+import type { RequestBody, Tab } from '@/types';
 
 interface TabBodyProps {
   tab: Tab;
@@ -270,15 +270,19 @@ export function TabBody({ tab }: TabBodyProps) {
                   </TabsTrigger>
                   <TabsTrigger value="body" className="text-xs h-6 px-3">
                     {t('subTabs.body')}
+                    {hasBody(tab.body) && <ContentDot label={t('subTabs.hasContent')} />}
                   </TabsTrigger>
                   <TabsTrigger value="auth" className="text-xs h-6 px-3">
                     {t('subTabs.auth')}
+                    {!!tab.auth && tab.auth.type !== 'none' && <ContentDot label={t('subTabs.hasContent')} />}
                   </TabsTrigger>
                   <TabsTrigger value="pre-request" className="text-xs h-6 px-3">
                     {t('subTabs.preRequest')}
+                    {!!tab.preRequestScript?.trim() && <ContentDot label={t('subTabs.hasContent')} />}
                   </TabsTrigger>
                   <TabsTrigger value="tests" className="text-xs h-6 px-3">
                     {t('subTabs.tests')}
+                    {!!tab.testScript?.trim() && <ContentDot label={t('subTabs.hasContent')} />}
                   </TabsTrigger>
                   <TabsTrigger value="settings" className="text-xs h-6 px-3">
                     {t('common:settings')}
@@ -478,4 +482,30 @@ export function TabBody({ tab }: TabBodyProps) {
       <SaveToCollectionDialog open={saveOpen} onOpenChange={setSaveOpen} tab={tab} />
     </div>
   );
+}
+
+// A filled Body / Auth / script tab gets a dot, as Params and Headers get a
+// count (Emre's report, 2026-12-09).
+function ContentDot({ label }: { label: string }) {
+  return (
+    <span className="ml-1 inline-block h-1.5 w-1.5 rounded-full bg-primary align-middle" title={label}>
+      <span className="sr-only">{label}</span>
+    </span>
+  );
+}
+
+function hasBody(b: RequestBody | undefined): boolean {
+  if (!b || b.type === 'none') return false;
+  const c = (b.content ?? '').trim();
+  if (c === '' || c === '[]') return false;
+  // A form is a JSON list of fields; a blank row is not content.
+  if (b.type === 'form') {
+    try {
+      const fields = JSON.parse(c) as Array<{ key?: string; value?: string; fileName?: string }>;
+      if (Array.isArray(fields)) return fields.some((f) => !!(f?.key?.trim() || f?.value || f?.fileName));
+    } catch {
+      /* not a list: treat as content */
+    }
+  }
+  return true;
 }

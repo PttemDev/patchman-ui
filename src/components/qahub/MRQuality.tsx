@@ -32,7 +32,7 @@ export default function MRQuality({ links, iid }: { links: QALinkHit[]; iid: num
         </div>
       )}
       <MRSummary timeline={tl.timeline} error={tl.error} loading={tl.loading} onReload={() => void tl.reload()} />
-      {ref ? <div className="border-t"><ReviewPanel mr={ref} /></div> : !tl.error && <div className="flex items-center gap-2 p-5 text-xs text-muted-foreground"><Loader2 className="h-3.5 w-3.5 animate-spin" /></div>}
+      {ref ? <div className="border-t"><ReviewPanel mr={ref} onChanged={() => void tl.reload()} /></div> : !tl.error && <div className="flex items-center gap-2 p-5 text-xs text-muted-foreground"><Loader2 className="h-3.5 w-3.5 animate-spin" /></div>}
     </div>
   );
 }

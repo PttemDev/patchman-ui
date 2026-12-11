@@ -1,18 +1,24 @@
 {
-  "tabs": {
-    "auditLogs": "审计日志",
-    "activity": "活动"
-  },
   "logs": {
     "countOne": "{{count}} 条日志",
     "countOther": "{{count}} 条日志",
+    "shownOf": "{{shown}} / {{total}}",
     "empty": "暂无审计日志"
   },
-  "activity": {
-    "countOne": "{{count}} 条活动",
-    "countOther": "{{count}} 条活动",
-    "empty": "暂无近期活动"
+  "filters": {
+    "allActions": "全部",
+    "allResources": "全部资源",
+    "other": "其他"
   },
+  "detail": {
+    "time": "时间",
+    "request": "请求",
+    "resourceId": "ID",
+    "ip": "IP",
+    "userAgent": "客户端"
+  },
+  "loadMore": "加载更多",
+  "refresh": "刷新",
   "time": {
     "justNow": "刚刚",
     "minutesAgo": "{{count}} 分钟前",

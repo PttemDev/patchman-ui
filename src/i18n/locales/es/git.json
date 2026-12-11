@@ -577,6 +577,7 @@
       "mrOpened": "Enviado y merge request abierto.",
       "pushed": "{{count}} commits enviados a {{target}}",
       "rejected": "Push rechazado: el remoto tiene commits que tú no. Actualiza primero.",
+      "protected": "{{branch}} es una rama protegida y no acepta tu push. Resuélvelo por el otro camino (Resolver conflictos → fusionar {{branch}} en la rama de origen); allí hay que resolver los conflictos de nuevo. Antes borra tu {{branch}} local en el menú de ramas: contiene el merge sin publicar.",
       "openMr_pr": "Abrir pull request"
     },
     "compareTitle": "Comparar {{ref}} con {{base}}",
@@ -734,8 +735,8 @@
     "squashCommitMessage": "Mensaje del commit de squash",
     "mergeCommitMessage": "Mensaje del commit de merge",
     "resolveConflicts": "Resolver conflictos",
-    "resolveHint": "{{src}} tiene conflictos con {{dst}}. Resuélvelos en tu clon local: PatchMan cambia a {{src}}, fusiona {{dst}} en ella y abre el resolvedor de conflictos.",
-    "resolveHintClone": "{{src}} tiene conflictos con {{dst}}. PatchMan clona el proyecto en este equipo, cambia a {{src}}, fusiona {{dst}} en ella y abre el resolvedor de conflictos.",
+    "resolveHint": "{{src}} tiene conflictos con {{dst}}. Resuélvelos en tu clon local: elige qué rama se fusiona en cuál y PatchMan las fusiona y abre el resolutor de conflictos.",
+    "resolveHintClone": "{{src}} tiene conflictos con {{dst}}. PatchMan clona el proyecto en este equipo, fusiona las ramas como elijas y abre el resolutor de conflictos.",
     "resolveDirtyTitle": "Primero haz commit o stash de tus cambios",
     "resolveDirtyDesc": "El clon local tiene cambios sin commit en {{branch}}. Haz commit o stash y vuelve a intentarlo.",
     "resolveOpenedTitle_one": "{{count}} archivo tiene conflictos",
@@ -743,6 +744,18 @@
     "resolveOpenedDesc": "{{dst}} se fusionó en {{src}}. Resuelve los conflictos, haz commit de la fusión y luego Push: la merge request se actualiza y se puede fusionar.",
     "resolveCleanTitle": "No quedan conflictos en local",
     "resolveCleanDesc": "{{dst}} se fusionó en {{src}} sin conflictos. Haz Push de {{src}} para actualizar la merge request.",
+    "resolveOpenedTargetDesc": "Se fusionó {{src}} en tu {{dst}} local. Resuelve los conflictos, haz commit del merge y luego haz push de {{dst}}: la merge request cuenta entonces como fusionada.",
+    "resolveCleanTargetDesc": "{{src}} se fusionó sin conflictos en tu {{dst}} local. Haz push de {{dst}} y la merge request cuenta como fusionada.",
+    "resolveTargetAheadTitle": "Tu {{dst}} local tiene commits propios",
+    "resolveTargetAheadDesc": "El {{dst}} local tiene commits que origin/{{dst}} no tiene, y llegarían a {{dst}} con este merge. Cambia a otra rama, borra el {{dst}} local en el menú de ramas y vuelve a ejecutar Resolver conflictos: recrea {{dst}} desde origin.",
+    "resolveWay": {
+      "title": "Fusionar {{from}} en {{into}}",
+      "intoTargetHint": "Como JetBrains. Haces push de {{dst}} y la merge request cuenta como fusionada; {{src}} queda como está. {{dst}} debe aceptar tu push.",
+      "intoSourceHint": "Como GitLab. Haces push de {{src}} y la merge request se actualiza; {{src}} recibe los commits de {{dst}}.",
+      "last": "Último usado",
+      "noPush": "No puedes hacer push a {{dst}}: está protegida. Usa el otro camino.",
+      "protectedMaybe": "{{dst}} está protegida y puede rechazar tu push."
+    },
     "resolveFailed": "No se pudo preparar la resolución de conflictos",
     "md": {
       "write": "Escribir",
@@ -836,7 +849,10 @@
       "squash": "Squash",
       "rebase": "Rebase"
     },
-    "tabQuality": "Calidad"
+    "tabQuality": "Calidad",
+    "lineComments_one": "Comentarios de línea ({{count}})",
+    "lineComments_other": "Comentarios de línea ({{count}})",
+    "lineCommentsHint": "Todos los comentarios en líneas de código, incluidos aquellos cuya línea cambió y ya no aparecen en Cambios."
   },
   "tree": {
     "title": "Proyecto",

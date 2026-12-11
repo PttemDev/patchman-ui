@@ -56,7 +56,7 @@ import { GitBranchPopup, GitOperationBanner } from './GitBranchPopup';
 import { GitNamePrompt, GitRemotesDialog, GitUpdateDialog, type NamePromptState, type PullStrategy } from './GitVcsDialogs';
 import { useGitRepoOps } from './useGitRepoOps';
 import { GitCommitDialog, GitPushDialog } from './GitCommitPushDialogs';
-import { GitMRPanel } from './GitMRPanel';
+import { GitMRPanel, type ResolveWay } from './GitMRPanel';
 import { GitLinkProjectDialog } from './GitLinkProjectDialog';
 import { GitLocalTree } from './GitLocalTree';
 import { GitWorkspaceEditor, type RevealTarget } from './GitWorkspaceEditor';
@@ -622,7 +622,12 @@ export function GitPanel({ tab }: { tab: Tab }) {
   // merge the target branch into it, and open the resolver on the
   // conflicts. Committing the merge and pushing updates the MR.
   const [resolvingMR, setResolvingMR] = useState(false);
-  const resolveMRConflicts = useCallback(async (src: string, dst: string) => {
+  // Two ways (QA chat, 2026-12-09): "intoTarget" is the JetBrains way: the
+  // source is merged into a local copy of the target, which the person pushes
+  // (GitLab then marks the MR merged) and the source branch keeps none of the
+  // target's commits. "intoSource" is GitLab's: the target is merged into the
+  // source and pushing the source updates the MR.
+  const resolveMRConflicts = useCallback(async (src: string, dst: string, way: ResolveWay) => {
     if (!desktop) return;
     setResolvingMR(true);
     try {
@@ -637,6 +642,34 @@ export function GitPanel({ tab }: { tab: Tab }) {
       let accessToken = '';
       try { accessToken = await gitOpsToken(repo.connectionId); } catch { /* public repo */ }
       await gitAPI.fetch(repo.id, { accessToken, remote: 'origin' });
+      if (way === 'intoTarget') {
+        await gitAPI.checkout(repo.id, { accessToken, ref: `origin/${dst}` });
+        updateTab(tab.id, { gitRepoId: repo.id, gitRef: dst, gitView: 'changes' });
+        // A local target with commits origin doesn't have would be pushed to
+        // a shared branch along with the merge: stop and say so.
+        const out = (await gitAPI.outgoing(repo.id, { remote: 'origin', branch: dst })).data as { commits?: unknown[] };
+        const ahead = out?.commits?.length ?? 0;
+        let caughtUp = ahead === 0;
+        if (caughtUp) {
+          try { await gitAPI.merge(repo.id, { accessToken, ref: `origin/${dst}`, mode: 'ff-only' }); } catch { caughtUp = false; }
+        }
+        if (!caughtUp) {
+          toast({ title: t('mr.resolveTargetAheadTitle', { dst }), description: t('mr.resolveTargetAheadDesc', { dst }), variant: 'destructive' });
+          afterOp();
+          return;
+        }
+        const res = (await gitAPI.merge(repo.id, { accessToken, ref: `origin/${src}`, mode: 'no-ff', message: `Merge branch '${src}' into '${dst}'` })).data as GitHistoryOpResult;
+        if (res?.conflicts) {
+          toast({
+            title: t('mr.resolveOpenedTitle', { count: res.state?.conflicted.length ?? 0 }),
+            description: t('mr.resolveOpenedTargetDesc', { src, dst }),
+          });
+        } else {
+          toast({ title: t('mr.resolveCleanTitle'), description: t('mr.resolveCleanTargetDesc', { src, dst }) });
+        }
+        afterOp();
+        return;
+      }
       await gitAPI.checkout(repo.id, { accessToken, ref: `origin/${src}` });
       // An existing local branch may be behind the MR: catch it up first.
       const up = (await gitAPI.merge(repo.id, { accessToken, ref: `origin/${src}` })).data as GitHistoryOpResult;

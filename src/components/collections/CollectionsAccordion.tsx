@@ -22,6 +22,8 @@ import { useRequestStore } from '@/stores/requestStore';
 import { collectionCollabAPI, collectionSharingAPI } from '@/services/api';
 import { toast } from '@/components/ui/use-toast';
 import { CollectionTree } from './CollectionTree';
+import { publicNodeKey, useActiveRow } from './activeRequest';
+import { useCollectionTreeUIStore } from '@/stores/collectionTreeUIStore';
 import { CollectionDialog } from './CollectionDialog';
 import { ShareCollectionDialog } from './ShareCollectionDialog';
 import { RequestItem } from './RequestItem';
@@ -217,7 +219,12 @@ function PublicNode({
   rootRole?: 'owner' | 'editor' | 'viewer';
 }) {
   const { t } = useTranslation('collections');
-  const [expanded, setExpanded] = useState(false);
+  // In the shared tree store (own key per section) so a tab switch can
+  // reveal the open request here too.
+  const nodeKey = publicNodeKey(collection.id);
+  const expanded = useCollectionTreeUIStore((s) => !!s.expanded[nodeKey]);
+  const setExpanded = (v: boolean | ((prev: boolean) => boolean)) =>
+    useCollectionTreeUIStore.getState().setExpanded(nodeKey, typeof v === 'function' ? v(expanded) : v);
   const [renaming, setRenaming] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -521,13 +528,17 @@ function PublicRequest({
     PATCH: 'text-purple-500',
     DELETE: 'text-red-500',
   };
+  const { active, ref } = useActiveRow<HTMLButtonElement>(request.id);
   return (
     <Button
+      ref={ref}
       type="button"
       variant="ghost"
-      className="w-full h-7 justify-start px-1.5 gap-1.5"
+      className={cn('relative w-full h-7 justify-start px-1.5 gap-1.5', active && 'bg-primary/10 hover:bg-primary/15')}
       onClick={onOpen}
+      aria-current={active ? 'page' : undefined}
     >
+      {active && <span className="pointer-events-none absolute left-0 top-1 bottom-1 w-0.5 rounded bg-primary" />}
       <span className={cn('text-[10px] font-bold uppercase w-10 shrink-0', methodColor[request.method] ?? 'text-gray-500')}>
         {request.method}
       </span>

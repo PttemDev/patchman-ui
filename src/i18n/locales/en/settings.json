@@ -168,6 +168,10 @@
       "on": "On: agents must get your OK (asked in the client, or left for you in CR + QA Hub → Settings).",
       "off": "Off: agents apply CR + QA setup changes (links, thresholds, schedules, channels, Jira connections) directly.",
       "failed": "Could not save"
+    },
+    "lean": {
+      "title": "Lean tool mode",
+      "description": "The client sees only a few tools plus find_tools and call_tool, which reach every other tool. Saves most of the ~28K tokens of tool definitions in clients that load every tool up front (Claude Code already defers them). Applies to the setups you copy below (URL ?tools=lean, bridge --lean); re-add the server in your client after switching."
     }
   },
   "data": {

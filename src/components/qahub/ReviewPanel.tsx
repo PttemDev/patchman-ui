@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Bot, Check, CornerDownRight, History, Loader2, Pencil, RefreshCw, Send, Trash2, X } from 'lucide-react';
+import { Bot, Check, CheckCheck, CornerDownRight, History, Loader2, Pencil, RefreshCw, Send, Trash2, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
@@ -8,10 +8,12 @@ import { useToast } from '@/components/ui/use-toast';
 import { confirmDialog } from '@/components/ui/confirm';
 import { cn } from '@/lib/utils';
 import { qaAPI } from '@/services/api';
-import type { QAFindingSeverity, QAMRRef, QAReview, QAReviewFinding } from '@/types';
+import type { QAFindingSeverity, QAFindingThread, QAMRRef, QAReview, QAReviewFinding, QAThreads } from '@/types';
 import { ROUND_TOOLS, roundPrompt } from './agentLaunch';
 import { AgentRunCard } from './AgentRun';
 import { VerifyPanel } from './VerifyPanel';
+import { FindingReplies, GeneralComments } from './FindingReplies';
+import { FindingActions } from './FindingActions';
 import { mrLabel, useAge } from './qaRadarUtil';
 
 const SEV_TONE: Record<QAFindingSeverity, string> = {
@@ -25,10 +27,16 @@ function errText(e: unknown, fallback: string) {
   return (e as { response?: { data?: { error?: string } } })?.response?.data?.error || fallback;
 }
 
-function FindingCard({ f, editable, onDecide }: {
+function FindingCard({ f, reviewId, editable, onDecide, onActed, thread, author }: {
   f: QAReviewFinding;
+  reviewId: string;
   editable: boolean;
+  /** Replies on the finding's thread (posted findings). */
+  thread?: QAFindingThread;
+  author?: string;
   onDecide: (fid: string, data: { status?: string; title?: string; body?: string }) => Promise<void>;
+  /** After a person resolved / replied on the posted finding's thread. */
+  onActed: () => void;
 }) {
   const { t } = useTranslation('qa');
   const [editing, setEditing] = useState(false);
@@ -49,7 +57,7 @@ function FindingCard({ f, editable, onDecide }: {
         ) : (
           <span className="min-w-0 flex-1 text-sm font-medium">{f.title}</span>
         )}
-        <span className="text-[10px] uppercase tracking-wide text-muted-foreground">{t(`review.status.${f.status}`)}</span>
+        <span className="text-[10px] uppercase tracking-wide text-muted-foreground">{t(`review.status.${f.status}`)}{f.resolved ? ` · ${t('verify.appliedState.resolved')}` : ''}</span>
       </div>
       {f.carriedFrom && (
         <div className="mt-1 inline-flex items-center gap-1 rounded border border-amber-500/40 bg-amber-500/10 px-1.5 py-0.5 text-[10px] text-amber-800 dark:text-amber-300" title={t('rounds.carriedHint')}>
@@ -64,6 +72,8 @@ function FindingCard({ f, editable, onDecide }: {
       )}
       {f.suggestion && !editing && <pre className="mt-2 overflow-auto rounded bg-muted p-2 font-mono text-[11px]">{f.suggestion}</pre>}
       {f.postError && <p className="mt-2 text-[11px] text-destructive">{f.postError}</p>}
+      {f.status === 'posted' && <FindingReplies thread={thread} author={author} />}
+      {f.status === 'posted' && !f.resolved && <FindingActions reviewId={reviewId} findingId={f.id} onDone={onActed} />}
       {editable && f.status !== 'posted' && (
         <div className="mt-2 flex flex-wrap gap-1.5">
           {editing ? (
@@ -90,7 +100,12 @@ function FindingCard({ f, editable, onDecide }: {
 // the current commit: one card runs your agent on the round.
 export type QAAutoRun = { kind: 'round' | 'review' | 'verify'; token: string };
 
-export function ReviewPanel({ mr, autoRun }: { mr: QAMRRef; autoRun?: QAAutoRun }) {
+export function ReviewPanel({ mr, autoRun, onChanged }: {
+  mr: QAMRRef;
+  autoRun?: QAAutoRun;
+  /** After a person acted on the MR (resolve, reply, apply, re-check): the header's turn may change. */
+  onChanged?: () => void;
+}) {
   // "review" (a queue item from before rounds) starts a round too.
   const autoRound = autoRun && autoRun.kind !== 'verify' ? autoRun.token : undefined;
   const autoVerify = autoRun?.kind === 'verify' ? autoRun.token : undefined;
@@ -100,17 +115,40 @@ export function ReviewPanel({ mr, autoRun }: { mr: QAMRRef; autoRun?: QAAutoRun 
   const [reviews, setReviews] = useState<QAReview[] | null>(null);
   const [showAll, setShowAll] = useState(false);
   const [posting, setPosting] = useState(false);
+  const [finishNote, setFinishNote] = useState(false);
+
+  const [threads, setThreads] = useState<QAThreads | null>(null);
+  const [threadsErr, setThreadsErr] = useState('');
+
+  // Replies on the posted findings: read from GitLab / GitHub with your own
+  // access, only when something was posted (else there is nothing to read).
+  const loadThreads = useCallback(async (list: QAReview[]) => {
+    if (!list.some((r) => r.findings.some((f) => f.status === 'posted'))) {
+      setThreads(null);
+      setThreadsErr('');
+      return;
+    }
+    try {
+      const res = await qaAPI.threads(mr.linkId, mr.iid);
+      setThreads(res.data);
+      setThreadsErr('');
+    } catch (e) {
+      setThreadsErr(errText(e, t('threads.loadFailed')));
+    }
+  }, [mr.linkId, mr.iid, t]);
 
   const load = useCallback(async () => {
     try {
       const res = await qaAPI.reviews({ linkId: mr.linkId, iid: mr.iid });
       setReviews(res.data);
+      void loadThreads(res.data);
     } catch (e) {
       toast({ title: errText(e, t('review.loadFailed')), variant: 'destructive' });
       setReviews([]);
     }
-  }, [mr.linkId, mr.iid, t, toast]);
+  }, [mr.linkId, mr.iid, t, toast, loadThreads]);
   useEffect(() => { void load(); }, [load]);
+  const changed = () => { void load(); onChanged?.(); };
 
   const current = useMemo(() => {
     const list = (reviews ?? []).filter((r) => r.status !== 'discarded');
@@ -143,6 +181,23 @@ export function ReviewPanel({ mr, autoRun }: { mr: QAMRRef; autoRun?: QAAutoRun 
     }
   };
 
+  // Nothing to fix: close the review without posting findings (an optional
+  // "no issues found" comment on the MR), so it stops waiting for a decision.
+  const finish = async () => {
+    if (!current) return;
+    if (!(await confirmDialog({ title: t('review.finishTitle'), description: finishNote ? t('review.finishBodyNote', { mr: mrLabel(mr) }) : t('review.finishBody') }))) return;
+    setPosting(true);
+    try {
+      const res = await qaAPI.finishReview(current.id, finishNote);
+      setReviews((rs) => (rs ?? []).map((r) => (r.id === res.data.id ? res.data : r)));
+      toast({ title: t('review.finished') });
+    } catch (e) {
+      toast({ title: errText(e, t('review.finishFailed')), variant: 'destructive' });
+    } finally {
+      setPosting(false);
+    }
+  };
+
   const discard = async () => {
     if (!current) return;
     if (!(await confirmDialog({ title: t('review.discardTitle'), description: t('review.discardBody'), destructive: true }))) return;
@@ -168,7 +223,7 @@ export function ReviewPanel({ mr, autoRun }: { mr: QAMRRef; autoRun?: QAAutoRun 
             <div className="flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
               <span className="font-mono">{r.headSha.slice(0, 8)}</span>
               <span>{r.kind === 'round' ? t('rounds.kindRound') : t('rounds.kindReview')}</span>
-              <span>{t(`review.reviewStatus.${r.status}`)}</span>
+              <span>{r.clean ? t('review.reviewStatus.clean') : t(`review.reviewStatus.${r.status}`)}</span>
               <span>{age(r.updatedAt)}</span>
             </div>
             {r.summary && <p className="mt-1 whitespace-pre-wrap text-foreground/80">{r.summary}</p>}
@@ -186,12 +241,17 @@ export function ReviewPanel({ mr, autoRun }: { mr: QAMRRef; autoRun?: QAAutoRun 
       </div>
     </details>
   );
+  // The MR's other comments since the first post, or why replies are missing.
+  const threadsNote = threadsErr ? (
+    <p className="rounded-md border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-[11px] text-muted-foreground">{t('threads.loadFailedNote', { error: threadsErr })}</p>
+  ) : threads ? <GeneralComments notes={threads.general} author={threads.author} /> : null;
   // A full review (made before rounds) at head: fix checks still run the old way.
   const legacyAtHead = !!(atHead && current && current.kind !== 'round' && current.status !== 'claimed');
   if (!current || !atHead || current.status === 'claimed') {
     return (
       <div className="space-y-4 p-5">
-        <VerifyPanel mr={mr} reviews={reviews} onChanged={() => void load()} showAgent={false} />
+        <VerifyPanel mr={mr} reviews={reviews} threads={threads} onChanged={changed} showAgent={false} />
+        {threadsNote}
         {current && current.status === 'claimed' && atHead && (
           <div className="flex items-center gap-2 rounded-md border border-sky-500/30 bg-sky-500/5 px-3 py-2 text-xs"><Loader2 className="h-3.5 w-3.5 animate-spin text-sky-500" />{t('review.inProgress', { when: age(current.updatedAt) })}</div>
         )}
@@ -199,7 +259,7 @@ export function ReviewPanel({ mr, autoRun }: { mr: QAMRRef; autoRun?: QAAutoRun 
           <div className="rounded-md border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-xs text-muted-foreground">{t('review.olderOnly')}</div>
         )}
         <AgentRunCard
-          runKey={`round:${mr.linkId}:${mr.iid}`}
+          runKey={`round:${mr.linkId}:${mr.iid}:${mr.headSha}`}
           prompt={roundPrompt(mr.linkId, mr.iid, mrLabel(mr))}
           tools={ROUND_TOOLS}
           noteable
@@ -218,22 +278,40 @@ export function ReviewPanel({ mr, autoRun }: { mr: QAMRRef; autoRun?: QAAutoRun 
     );
   }
 
-  const visible = current.findings.filter((f) => showAll || f.severity === 'blocker' || f.severity === 'major');
+  // A minor / nit someone replied on stays visible: the reply needs a look.
+  const replied = (f: QAReviewFinding) => (threads?.threads[`${current.id}/${f.id}`]?.replies.length ?? 0) > 0;
+  const visible = current.findings.filter((f) => showAll || f.severity === 'blocker' || f.severity === 'major' || replied(f));
   const hidden = current.findings.length - visible.length;
   const approved = current.findings.filter((f) => f.status === 'approved').length;
   return (
     <div className="space-y-4 p-5">
-      <VerifyPanel mr={mr} reviews={reviews} onChanged={() => void load()} autoStart={autoVerify} showAgent={legacyAtHead} />
+      <VerifyPanel mr={mr} reviews={reviews} threads={threads} onChanged={changed} autoStart={autoVerify} showAgent={legacyAtHead} />
+      {threadsNote}
       <div className="flex flex-wrap items-center gap-2">
         <Bot className="h-4 w-4 text-primary" />
         <span className="text-sm font-semibold">{current.kind === 'round' ? t('rounds.thisRound') : t('review.title')}</span>
-        <span className={cn('rounded-full px-2 py-0.5 text-[10px] font-medium uppercase', current.status === 'stale' ? 'bg-amber-500/15 text-amber-700 dark:text-amber-400' : current.status === 'posted' ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400' : 'bg-muted text-muted-foreground')}>{t(`review.reviewStatus.${current.status}`)}</span>
+        <span className={cn('rounded-full px-2 py-0.5 text-[10px] font-medium uppercase', current.status === 'stale' ? 'bg-amber-500/15 text-amber-700 dark:text-amber-400' : current.status === 'posted' ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400' : 'bg-muted text-muted-foreground')}>{current.clean ? t('review.reviewStatus.clean') : t(`review.reviewStatus.${current.status}`)}</span>
         <span className="text-[11px] text-muted-foreground">{[current.agent, current.model].filter(Boolean).join(' · ')} · {age(current.updatedAt)}</span>
         <span className="ml-auto flex items-center gap-2">
-          <Button size="sm" variant="ghost" className="h-7 gap-1 text-xs" onClick={() => void discard()}><Trash2 className="h-3 w-3" />{t('review.discard')}</Button>
-          <Button size="sm" className="h-7 gap-1 text-xs" disabled={!approved || posting || current.status === 'stale'} onClick={() => void post()}>
-            {posting ? <Loader2 className="h-3 w-3 animate-spin" /> : <Send className="h-3 w-3" />}{t('review.postApproved', { count: approved })}
-          </Button>
+          {/* Posted findings are threads on the MR: no Discard (QA_FINDING_DECISIONS_PLAN D3). */}
+          {!current.findings.some((f) => f.status === 'posted') && (
+            <Button size="sm" variant="ghost" className="h-7 gap-1 text-xs" onClick={() => void discard()}><Trash2 className="h-3 w-3" />{t('review.discard')}</Button>
+          )}
+          {current.status === 'draft' && approved === 0 ? (
+            <>
+              <label className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                <Switch checked={finishNote} onCheckedChange={setFinishNote} aria-label={t('review.finishNote')} />
+                {t('review.finishNote')}
+              </label>
+              <Button size="sm" className="h-7 gap-1 text-xs" disabled={posting} onClick={() => void finish()}>
+                {posting ? <Loader2 className="h-3 w-3 animate-spin" /> : <CheckCheck className="h-3 w-3" />}{t('review.finish')}
+              </Button>
+            </>
+          ) : (
+            <Button size="sm" className="h-7 gap-1 text-xs" disabled={!approved || posting || current.status === 'stale'} onClick={() => void post()}>
+              {posting ? <Loader2 className="h-3 w-3 animate-spin" /> : <Send className="h-3 w-3" />}{t('review.postApproved', { count: approved })}
+            </Button>
+          )}
         </span>
       </div>
       {current.status === 'stale' && <p className="rounded-md border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-xs text-muted-foreground">{t('review.staleNote')}</p>}
@@ -244,7 +322,7 @@ export function ReviewPanel({ mr, autoRun }: { mr: QAMRRef; autoRun?: QAAutoRun 
       </div>
       {current.findings.length === 0 && <p className="text-sm text-muted-foreground">{t('review.noFindings')}</p>}
       <div className="space-y-2">
-        {visible.map((f) => <FindingCard key={f.id} f={f} editable={current.status !== 'stale'} onDecide={decide} />)}
+        {visible.map((f) => <FindingCard key={f.id} f={f} reviewId={current.id} editable={current.status !== 'stale'} onDecide={decide} onActed={changed} thread={threads?.threads[`${current.id}/${f.id}`]} author={threads?.author} />)}
       </div>
       <p className="text-[11px] text-muted-foreground">{t('review.approverNote')}</p>
       {history}

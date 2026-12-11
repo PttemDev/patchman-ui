@@ -37,6 +37,7 @@ import type {
   QAEffectiveRules,
   QAReview,
   QAVerification,
+  QAThreads,
   QAQueueItem,
   QATimeline,
   QAMRTests,
@@ -635,10 +636,22 @@ export const qaAPI = {
     api.patch<QAReview>(`/qa/reviews/${id}/findings/${fid}`, data),
   discardReview: (id: string) => api.post<QAReview>(`/qa/reviews/${id}/discard`),
   postReview: (id: string) => api.post<{ review: QAReview; posted: number; failed: number }>(`/qa/reviews/${id}/post`),
+  finishReview: (id: string, note: boolean) => api.post<QAReview>(`/qa/reviews/${id}/finish`, { note }),
   verifications: (linkId: string, iid: number) =>
     api.get<QAVerification[]>('/qa/verifications', { params: { linkId, iid } }).then((res) => { res.data = res.data ?? []; return res; }),
+  /** Replies on the MR's posted findings and its other comments, read with your own Git access. */
+  threads: (linkId: string, iid: number) =>
+    api.get<QAThreads>('/qa/threads', { params: { linkId, iid } }).then((res) => {
+      res.data = { threads: res.data?.threads ?? {}, general: res.data?.general ?? [], author: res.data?.author ?? '' };
+      return res;
+    }),
   applyVerification: (id: string, data: { resolve: string[]; reply: string[] }) =>
     api.post<{ verification: QAVerification; sent: number; failed: number }>(`/qa/verifications/${id}/apply`, data),
+  /** Run the fix check again at the same commit; your agent claims it with qa_verify_context. */
+  rerunVerification: (id: string) => api.post<QAVerification>(`/qa/verifications/${id}/rerun`),
+  /** Resolve a posted finding's thread or reply on it, under your name, whatever the verdict. */
+  findingThread: (reviewId: string, fid: string, data: { action: 'resolve' | 'reply'; body?: string; verificationId?: string }) =>
+    api.post<{ review: QAReview; verification?: QAVerification }>(`/qa/reviews/${reviewId}/findings/${encodeURIComponent(fid)}/thread`, data),
   mrTests: (linkId: string, iid: number) => api.get<QAMRTests>('/qa/mr-tests', { params: { linkId, iid } }),
   runMRTests: (linkId: string, iid: number, environmentId?: string) =>
     api.post<{ testRun: TestRun & { mrRef?: string; jiraKey?: string }; summary: { total: number; passed: number; failed: number; skipped: number; drafts?: number } }>('/qa/mr-tests/run', { linkId, iid, environmentId }),
@@ -2213,7 +2226,7 @@ export const commentsAPI = {
 // Audit & Activity
 export const auditAPI = {
   logs: (params?: Record<string, string>) => api.get('/audit-logs', { params }),
-  activity: (params?: Record<string, string>) => api.get('/activity-feed', { params }),
+  facets: () => api.get<{ actions: string[] | null; resources: string[] | null }>('/audit-logs/facets'),
 };
 
 // Collection Runner
@@ -2672,6 +2685,9 @@ export const gitAPI = {
     api.get(`/git/connections/${id}/repos`, gitReadCfg(id, params)),
   branches: (id: string, params: { project: string }) =>
     api.get(`/git/connections/${id}/branches`, gitReadCfg(id, params)),
+  /** Is the branch protected, may this connection's user push to it (GitLab; null on GitHub)? */
+  branchAccess: (id: string, params: { project: string; branch: string }) =>
+    api.get(`/git/connections/${id}/branch_access`, gitReadCfg(id, params)),
   commits: (id: string, params: { project: string; ref?: string; page?: number }) =>
     api.get(`/git/connections/${id}/commits`, gitReadCfg(id, params)),
   commit: (id: string, params: { project: string; sha: string }) =>
@@ -2830,7 +2846,7 @@ export const gitAPI = {
     api.post(`/git/repos/${repoId}/tags/delete`, { name }, { _executionPin: 'local' }),
   addWorktree: (repoId: string, body: { path: string; ref: string; newBranch?: string }) =>
     api.post(`/git/repos/${repoId}/worktrees`, body, { _executionPin: 'local' }),
-  merge: (repoId: string, body: { accessToken?: string; ref: string; mode?: '' | 'no-ff' | 'ff-only' | 'squash' }) =>
+  merge: (repoId: string, body: { accessToken?: string; ref: string; mode?: '' | 'no-ff' | 'ff-only' | 'squash'; message?: string }) =>
     api.post(`/git/repos/${repoId}/merge`, body, { _executionPin: 'local' }),
   rebase: (repoId: string, body: { accessToken?: string; onto: string; branch?: string }) =>
     api.post(`/git/repos/${repoId}/rebase`, body, { _executionPin: 'local' }),

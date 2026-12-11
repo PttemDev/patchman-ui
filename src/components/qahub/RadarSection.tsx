@@ -42,7 +42,7 @@ export function ReviewChip({ review }: { review: NonNullable<QARadarMR['review']
         : 'border-primary/40 bg-primary/10 text-primary';
   return (
     <span className={cn('inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-1.5 py-0.5 text-[10px] font-medium', tone)}>
-      <Bot className="h-3 w-3" />{t(`review.reviewStatus.${review.status}`)}{review.pending > 0 ? ` · ${review.pending}` : ''}
+      <Bot className="h-3 w-3" />{review.clean ? t('review.reviewStatus.clean') : t(`review.reviewStatus.${review.status}`)}{review.pending > 0 ? ` · ${review.pending}` : ''}
     </span>
   );
 }
@@ -379,7 +379,7 @@ export function MRDrawer({ mr, onClose, onChanged, initialTab = 'summary', autoR
         </div>
         <div className="flex min-h-0 flex-1 overflow-hidden">
           {tab === 'summary' && <div className="min-h-0 flex-1 overflow-y-auto"><MRSummary timeline={tl.timeline} error={tl.error} loading={tl.loading} onReload={() => void reload()} onGoFindings={() => setTab('findings')} /></div>}
-          {tab === 'findings' && <div className="min-h-0 flex-1 overflow-y-auto"><ReviewPanel mr={mr} autoRun={auto} /></div>}
+          {tab === 'findings' && <div className="min-h-0 flex-1 overflow-y-auto"><ReviewPanel mr={mr} autoRun={auto} onChanged={() => void reload()} /></div>}
           {tab === 'tests' && <div className="min-h-0 flex-1 overflow-y-auto"><MRTestsPanel mr={mr} roundOf={(sha) => roundOf(tl.timeline, sha)} /></div>}
           {tab === 'code' && (
             <MRDetail

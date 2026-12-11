@@ -557,7 +557,11 @@ export function GitPushDialog({ open, onOpenChange, repoId, connectionId, branch
               <div className="flex items-center gap-2">
                 {err && (
                   <span className="flex min-w-0 items-center gap-1.5 text-xs text-destructive">
-                    <AlertTriangle className="h-3.5 w-3.5 shrink-0" /><span className="truncate" title={err.text}>{err.rejected ? t('vcs.pushDialog.rejected') : err.text}</span>
+                    <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+                    {/* GitLab / GitHub refuse a protected branch with "protected branch" in the message. */}
+                    {!err.rejected && /protected branch/i.test(err.text)
+                      ? <span className="leading-snug" title={err.text}>{t('vcs.pushDialog.protected', { branch: target.trim() })}</span>
+                      : <span className="truncate" title={err.text}>{err.rejected ? t('vcs.pushDialog.rejected') : err.text}</span>}
                     {err.rejected && <Button size="sm" variant="outline" className="h-6 text-[11px]" onClick={() => { onOpenChange(false); onUpdate(); }}>{t('vcs.update.title')}</Button>}
                   </span>
                 )}

@@ -54,7 +54,7 @@ PatchMan started as a Postman-style API client and grew into a single place for 
 - **One app, many tools.** The HTTP client sits next to database, Redis, Elasticsearch, Kafka, RabbitMQ, S3, Kubernetes and Google Cloud browsers, plus a Git workspace for GitLab, GitHub and local folders, so you don't need a separate tool for each.
 - **Self-hosted, for teams.** Run one backend for your team. Workspaces, roles and per-person sharing control who can see and change what. Connection secrets are encrypted at rest.
 - **Desktop and web.** Use it in the browser against your server, or install the desktop app. The desktop app also works offline without an account.
-- **Built for AI agents.** PatchMan is an MCP server with **more than 150 tools**, and installed plugins can add their own. Agents such as Claude Code, Claude Desktop or Cursor can send requests, query data, file test cases, draw diagrams and keep a shared long-term memory, with per-token permissions.
+- **Built for AI agents.** PatchMan is an MCP server with **more than 150 tools** (or a lean mode with 8 core tools plus search), and installed plugins can add their own. Agents such as Claude Code, Claude Desktop or Cursor can send requests, query data, file test cases, draw diagrams and keep a shared long-term memory, with per-token permissions.
 
 ---
 
@@ -483,6 +483,8 @@ Re-checked for 1.81.1 (December 2026): `npm run build` and `npm run check:i18n` 
 Re-checked for 1.81.2 (December 2026): `npm run build`, `npm run check:i18n` and `npx tsc -p tsconfig.app.json --noEmit` pass; the changes since 1.81.1 (cookie expiry, the per-tab send-cookies switch, the CR + QA Hub nav) were scanned for secrets, internal hostnames and personal names.
 
 Re-checked for 1.82.0 (December 2026): `npm run build`, `npm run check:i18n` and `npx tsc -p tsconfig.app.json --noEmit` pass; the changes since 1.81.2 (MCP runs of saved requests, local file fields) were scanned for secrets, internal hostnames and personal names. Direct send mode refuses a form field that points at a local file path; only the desktop app reads such paths.
+
+Re-checked for 1.85.0 (December 2026): `npm run build`, `npm run check:i18n` and `npx tsc -p tsconfig.app.json --noEmit` pass; the changes since 1.82.0 (1.83.0 to 1.85.0: MCP lean mode switch, Audit Logs panel, CR + QA finding replies and decisions, two-way MR conflict resolve, the open request highlighted in the sidebar) were scanned for secrets, internal hostnames and personal names. The desktop shell keeps timers running while the window is closed to the menu bar (WKWebView background throttling), so Inbox notifications keep coming.
 
 Dependency notes: `xlsx` is installed from the SheetJS CDN (`0.20.3`) because newer releases are not published to npm, and `package.json` uses `overrides` to pin patched versions of `lodash-es`, `dompurify` and `nanoid`.
 

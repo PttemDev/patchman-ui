@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 import { extractPathParams } from '@/lib/pathParams';
@@ -8,6 +8,7 @@ import { Trash2, MoreHorizontal, Pencil, ExternalLink, Edit3, GripVertical, Copy
 import { useSavedResponsesUI } from '@/stores/savedResponsesUIStore';
 import { useSortable } from '@dnd-kit/sortable';
 import { REQ_PREFIX, useDropZone } from './collectionDnd';
+import { useActiveRow } from './activeRequest';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -89,6 +90,11 @@ export function RequestItem({ request, collectionName, baseUrl, canEdit = false 
     disabled: !canEdit,
   });
   const zone = useDropZone(sortableId);
+  const { active, ref: rowRef } = useActiveRow<HTMLDivElement>(request.id);
+  const setRowRef = useCallback((el: HTMLDivElement | null) => {
+    setNodeRef(el);
+    rowRef.current = el;
+  }, [setNodeRef, rowRef]);
 
   const sortableStyle = { opacity: isDragging ? 0.4 : 1 };
 
@@ -224,14 +230,17 @@ export function RequestItem({ request, collectionName, baseUrl, canEdit = false 
   return (
     <>
       <div
-        ref={setNodeRef}
+        ref={setRowRef}
         style={sortableStyle}
         className={cn(
-          "relative flex items-center group px-2 py-1.5 rounded-md hover:bg-accent transition-colors duration-200 cursor-pointer",
+          "relative flex items-center group px-2 py-1.5 rounded-md transition-colors duration-200 cursor-pointer",
+          active ? 'bg-primary/10 hover:bg-primary/15' : 'hover:bg-accent',
         )}
         onClick={handleOpen}
         {...attributes}
+        aria-current={active ? 'page' : undefined}
       >
+        {active && <span className="pointer-events-none absolute left-0 top-1 bottom-1 w-0.5 rounded bg-primary" />}
         {zone && zone !== 'inside' && (
           <span className={cn('pointer-events-none absolute left-2 right-1 h-0.5 rounded bg-primary', zone === 'above' ? '-top-px' : '-bottom-px')} />
         )}

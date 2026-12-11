@@ -1022,6 +1022,10 @@
         "label": "Takıldı",
         "hint": "çakışma, kırık pipeline, çözülmemiş tartışma veya rebase gerekiyor"
       },
+      "authorReplied": {
+        "label": "Yazar yanıtladı",
+        "hint": "gönderilmiş bir bulgunun thread'inde son sözü MR yazarı yazdı: sıra inceleyende"
+      },
       "unverifiedFixes": {
         "label": "Doğrulanmamış düzeltmeler",
         "hint": "bulgular gönderildi ve yeni commit geldi, ama düzeltmeleri henüz kimse kontrol etmedi"
@@ -1067,7 +1071,8 @@
       "review": "Review'unu bekleyen",
       "stuck": "Takılan MR'ların",
       "test": "Test edilecek (Jira)",
-      "verify": "Doğrulanacak düzeltmeler"
+      "verify": "Doğrulanacak düzeltmeler",
+      "replied": "Yazar yanıtladı"
     },
     "updated": "{{when}} güncellendi",
     "snoozedCount_one": "{{count}} ertelendi",
@@ -1167,8 +1172,16 @@
       "draft": "taslak",
       "posted": "gönderildi",
       "discarded": "atıldı",
-      "stale": "eskidi"
-    }
+      "stale": "eskidi",
+      "clean": "düzeltilecek yok"
+    },
+    "finish": "Bitir — düzeltilecek yok",
+    "finishNote": "\"Sorun bulunmadı\" notu bırak",
+    "finishTitle": "Bu review bitirilsin mi?",
+    "finishBody": "Düzeltilecek bir şey olmadan tamamlandı olarak işaretlenir. Karar verilmemiş bulgular reddedilir. MR'a hiçbir şey gönderilmez.",
+    "finishBodyNote": "Düzeltilecek bir şey olmadan tamamlandı olarak işaretlenir ve {{mr}} üzerine \"sorun bulunmadı\" yorumu bırakılır. Karar verilmemiş bulgular reddedilir.",
+    "finished": "Review bitti — düzeltilecek yok",
+    "finishFailed": "Review bitirilemedi"
   },
   "reviews": {
     "claimedByYou": "sende",
@@ -1402,7 +1415,15 @@
     "appliedFailed_one": "{{count}} başarısız",
     "appliedFailed_other": "{{count}} başarısız",
     "applyFailed": "Düzeltme kontrolü uygulanamadı",
-    "applyNote": "Doğrulanan bulguların GitLab tartışmaları çözülür; GitHub'da yalnızca yanıt yazılır."
+    "applyNote": "Doğrulanan bulguların GitLab tartışmaları çözülür; GitHub'da yalnızca yanıt yazılır.",
+    "recheck": "Tekrar kontrol et",
+    "recheckHint": "Açık bulgular için ajanını bu commit'te yeniden çalıştırır (ör. yazarın yanıtlarından sonra). Ajan gönderene kadar aşağıdaki kararlar kalır.",
+    "rechecking": "Tekrar kontrol sürüyor ({{when}} başladı). Ajan gönderene kadar aşağıdaki kararlar kalır.",
+    "recheckFailed": "Tekrar kontrol başlatılamadı",
+    "recheckWithAgent": "Ajanımla tekrar kontrol et",
+    "recheckAgentHint": "Ajanın hâlâ açık bulguları yazarın yanıtlarıyla birlikte yeniden değerlendirir. Sen uygulayana kadar hiçbir şey gönderilmez.",
+    "was": "önce: {{verdict}}",
+    "byPerson": "kişi kararı"
   },
   "ball": {
     "draft": {
@@ -1543,7 +1564,8 @@
       "tests_run": "Testler koşuldu",
       "approved": "Onaylandı",
       "merged": "Birleştirildi",
-      "round_seen": "Yeni commit görüldü"
+      "round_seen": "Yeni commit görüldü",
+      "clean": "Bitti — düzeltilecek yok"
     },
     "withAgent": "Bu turu agent'ıma kontrol ettir",
     "withAgentHint": "Agent'ın (PatchMan MCP'li Claude Code) önceki turlardan açık kalan her bulguya hüküm verir ve yalnız son kontrolden bu yana değişene bakar. Bir insan karar verene kadar hiçbir şey yayınlanmaz.",
@@ -1676,6 +1698,30 @@
       "conventionsHint": "Agent kodu bunlara göre değerlendirir; bunlar ona talimat vermez.",
       "other": "Diğer takım skill'leri",
       "otherHint": "Eşleşmedi: adıyla listelenir; agent ilgiliyse okur."
+    }
+  },
+  "threads": {
+    "replies_one": "MR'da {{count}} yanıt",
+    "replies_other": "MR'da {{count}} yanıt",
+    "authorReplied": "Yazar yanıtladı",
+    "authorRepliedHint": "Son yanıtı MR yazarı yazdı: sıra sende",
+    "authorTag": "yazar",
+    "general_one": "MR'da {{count}} diğer yorum",
+    "general_other": "MR'da {{count}} diğer yorum",
+    "generalHint": "İnceleme gönderildikten sonra bulgu thread'leri dışında yazılanlar.",
+    "loadFailed": "Yanıtlar okunamadı",
+    "loadFailedNote": "MR'daki yanıtlar okunamadı: {{error}}",
+    "actions": {
+      "resolve": "Çöz",
+      "reply": "Yanıtla…",
+      "resolveThread": "Thread'i çöz",
+      "sendReply": "Yanıtı gönder",
+      "notePlaceholder": "İsteğe bağlı not, çözümle birlikte gönderilir",
+      "replyPlaceholder": "Yanıtın",
+      "underYourName": "MR'a kendi adınla gider.",
+      "resolved": "Thread çözüldü",
+      "replied": "Yanıt gönderildi",
+      "failed": "MR'a gönderilemedi"
     }
   }
 }

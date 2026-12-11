@@ -339,7 +339,12 @@ fn boot(app: &tauri::App, sidecar: &SidecarHandle) -> Result<(), BootError> {
         builder = builder
             .title_bar_style(TitleBarStyle::Overlay)
             .hidden_title(true)
-            .traffic_light_position(tauri::LogicalPosition::new(8.0, 25.0));
+            .traffic_light_position(tauri::LogicalPosition::new(8.0, 25.0))
+            // Closed to the menu bar, WKWebView suspends the page after about
+            // 5 minutes by default: the QA Inbox stopped polling, so no system
+            // notification came and the tray count went stale. Throttle keeps
+            // timers running slowly instead (macOS 14+; ignored before).
+            .background_throttling(tauri::utils::config::BackgroundThrottlingPolicy::Throttle);
     }
 
     let window = builder.build()?;

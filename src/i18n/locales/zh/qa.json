@@ -1022,6 +1022,10 @@
         "label": "受阻",
         "hint": "冲突、流水线失败、未解决的讨论或需要变基"
       },
+      "authorReplied": {
+        "label": "作者已回复",
+        "hint": "MR 作者在已发布问题的讨论串中最后发言：轮到评审者"
+      },
       "unverifiedFixes": {
         "label": "修复未验证",
         "hint": "已发布问题且有新提交，但还没人检查修复"
@@ -1067,7 +1071,8 @@
       "review": "等待你评审",
       "stuck": "你受阻的 MR",
       "test": "待测试（Jira）",
-      "verify": "待验证的修复"
+      "verify": "待验证的修复",
+      "replied": "作者已回复"
     },
     "updated": "更新于 {{when}}",
     "snoozedCount_one": "已推迟 {{count}} 项",
@@ -1167,8 +1172,16 @@
       "draft": "草稿",
       "posted": "已发布",
       "discarded": "已丢弃",
-      "stale": "已过期"
-    }
+      "stale": "已过期",
+      "clean": "无需修复"
+    },
+    "finish": "完成 — 无需修复",
+    "finishNote": "留下“未发现问题”备注",
+    "finishTitle": "完成此审查？",
+    "finishBody": "将其标记为已完成且无需修复。未决定的发现将被拒绝。不会向 MR 发布任何内容。",
+    "finishBodyNote": "将其标记为已完成且无需修复，并在 {{mr}} 上发布“未发现问题”评论。未决定的发现将被拒绝。",
+    "finished": "审查已完成 — 无需修复",
+    "finishFailed": "无法完成审查"
   },
   "reviews": {
     "claimedByYou": "已由你认领",
@@ -1402,7 +1415,15 @@
     "appliedFailed_one": "{{count}} 条失败",
     "appliedFailed_other": "{{count}} 条失败",
     "applyFailed": "无法应用修复检查",
-    "applyNote": "已验证问题的 GitLab 讨论会被解决；在 GitHub 上只发布回复。"
+    "applyNote": "已验证问题的 GitLab 讨论会被解决；在 GitHub 上只发布回复。",
+    "recheck": "重新检查",
+    "recheckHint": "在此提交上对仍未解决的发现再次运行你的代理（例如在作者回复之后）。在它提交之前，下面的结论保持不变。",
+    "rechecking": "重新检查进行中（{{when}}开始）。在它提交之前，下面的结论保持不变。",
+    "recheckFailed": "无法开始重新检查",
+    "recheckWithAgent": "用我的代理重新检查",
+    "recheckAgentHint": "你的代理会结合作者的回复，重新判断仍未解决的发现。在你应用之前不会发送任何内容。",
+    "was": "之前：{{verdict}}",
+    "byPerson": "人工决定"
   },
   "ball": {
     "draft": {
@@ -1543,7 +1564,8 @@
       "tests_run": "测试已运行",
       "approved": "已批准",
       "merged": "已合并",
-      "round_seen": "发现新提交"
+      "round_seen": "发现新提交",
+      "clean": "已完成 — 无需修复"
     },
     "withAgent": "让我的 agent 检查本轮",
     "withAgentHint": "你的 agent（带 PatchMan MCP 的 Claude Code）会判定之前轮次仍未解决的每个问题，并只审查上次检查以来的改动。在有人决定之前不会发布任何内容。",
@@ -1676,6 +1698,30 @@
       "conventionsHint": "代理据此评判代码；它们从不向代理下达指令。",
       "other": "其他团队 skill",
       "otherHint": "未匹配：仅列出名称；代理在相关时读取。"
+    }
+  },
+  "threads": {
+    "replies_one": "MR 上有 {{count}} 条回复",
+    "replies_other": "MR 上有 {{count}} 条回复",
+    "authorReplied": "作者已回复",
+    "authorRepliedHint": "最新回复来自 MR 作者：轮到你了",
+    "authorTag": "作者",
+    "general_one": "MR 上另有 {{count}} 条评论",
+    "general_other": "MR 上另有 {{count}} 条评论",
+    "generalHint": "评审发布后，在问题讨论串之外写下的评论。",
+    "loadFailed": "无法读取回复",
+    "loadFailedNote": "无法读取 MR 上的回复：{{error}}",
+    "actions": {
+      "resolve": "解决",
+      "reply": "回复…",
+      "resolveThread": "解决讨论",
+      "sendReply": "发送回复",
+      "notePlaceholder": "可选备注，随解决一起发布",
+      "replyPlaceholder": "你的回复",
+      "underYourName": "以你的名义发布到 MR。",
+      "resolved": "讨论已解决",
+      "replied": "回复已发送",
+      "failed": "无法发送到 MR"
     }
   }
 }

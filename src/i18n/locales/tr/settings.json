@@ -168,6 +168,10 @@
       "on": "Açık: ajanlar senin onayını almalı (istemcide sorulur ya da CR + QA Hub → Ayarlar'da seni bekler).",
       "off": "Kapalı: ajanlar CR + QA kurulum değişikliklerini (bağlantılar, eşikler, zamanlamalar, kanallar, Jira bağlantıları) doğrudan uygular.",
       "failed": "Kaydedilemedi"
+    },
+    "lean": {
+      "title": "Yalın araç modu",
+      "description": "İstemci yalnız birkaç araç ile diğer tüm araçlara ulaşan find_tools ve call_tool'u görür. Tüm araçları baştan yükleyen istemcilerde yaklaşık 28K token'lık araç tanımlarının çoğunu kurtarır (Claude Code zaten erteliyor). Aşağıda kopyaladığınız kurulumlara uygulanır (URL ?tools=lean, köprü --lean); değiştirdikten sonra sunucuyu istemcinize yeniden ekleyin."
     }
   },
   "data": {

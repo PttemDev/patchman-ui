@@ -69,7 +69,8 @@
     "body": "Gövde",
     "auth": "Yetki",
     "preRequest": "Ön istek",
-    "tests": "Testler"
+    "tests": "Testler",
+    "hasContent": "içerik var"
   },
   "toolbar": {
     "proxy": "Proxy",

@@ -577,6 +577,7 @@
       "mrOpened": "Pushed, and the merge request is open.",
       "pushed": "Pushed {{count}} commits to {{target}}",
       "rejected": "Push rejected: the remote has commits you don't. Update first.",
+      "protected": "{{branch}} is a protected branch and doesn't accept your push. Resolve the other way instead (Resolve conflicts → merge {{branch}} into the source branch); the conflicts must be resolved again there. Delete your local {{branch}} in the branch menu first: it holds the unpushed merge.",
       "openMr_pr": "Open a pull request"
     },
     "compareTitle": "Compare {{ref}} with {{base}}",
@@ -734,8 +735,8 @@
     "squashCommitMessage": "Squash commit message",
     "mergeCommitMessage": "Merge commit message",
     "resolveConflicts": "Resolve conflicts",
-    "resolveHint": "{{src}} conflicts with {{dst}}. Resolve it on your local clone: PatchMan checks out {{src}}, merges {{dst}} into it and opens the conflict resolver.",
-    "resolveHintClone": "{{src}} conflicts with {{dst}}. PatchMan clones the project to this computer, checks out {{src}}, merges {{dst}} into it and opens the conflict resolver.",
+    "resolveHint": "{{src}} conflicts with {{dst}}. Resolve it on your local clone: pick which branch goes into which, and PatchMan merges them and opens the conflict resolver.",
+    "resolveHintClone": "{{src}} conflicts with {{dst}}. PatchMan clones the project to this computer, merges the branches the way you pick and opens the conflict resolver.",
     "resolveDirtyTitle": "Commit or stash your changes first",
     "resolveDirtyDesc": "The local clone has uncommitted changes on {{branch}}. Commit or stash them, then try again.",
     "resolveOpenedTitle_one": "{{count}} file has conflicts",
@@ -743,6 +744,18 @@
     "resolveOpenedDesc": "Merged {{dst}} into {{src}}. Resolve the conflicts, commit the merge, then Push — the merge request updates and can be merged.",
     "resolveCleanTitle": "No conflicts left locally",
     "resolveCleanDesc": "{{dst}} merged into {{src}} cleanly. Push {{src}} to update the merge request.",
+    "resolveOpenedTargetDesc": "Merged {{src}} into your local {{dst}}. Resolve the conflicts, commit the merge, then push {{dst}}: the merge request then counts as merged.",
+    "resolveCleanTargetDesc": "{{src}} merged into your local {{dst}} cleanly. Push {{dst}} and the merge request counts as merged.",
+    "resolveTargetAheadTitle": "Your local {{dst}} has commits of its own",
+    "resolveTargetAheadDesc": "Local {{dst}} has commits that origin/{{dst}} doesn't, and they would go to {{dst}} with this merge. Switch to another branch, delete the local {{dst}} in the branch menu, then run Resolve conflicts again: it recreates {{dst}} from origin.",
+    "resolveWay": {
+      "title": "Merge {{from}} into {{into}}",
+      "intoTargetHint": "Like JetBrains. You push {{dst}} and the merge request counts as merged; {{src}} stays as it is. {{dst}} must accept your push.",
+      "intoSourceHint": "Like GitLab. You push {{src}} and the merge request updates; {{src}} gets {{dst}}'s commits.",
+      "last": "Last used",
+      "noPush": "You can't push to {{dst}}: it's protected. Use the other way.",
+      "protectedMaybe": "{{dst}} is protected and may refuse your push."
+    },
     "resolveFailed": "Could not prepare the conflict resolution",
     "md": {
       "write": "Write",
@@ -836,7 +849,10 @@
       "squash": "Squash",
       "rebase": "Rebase"
     },
-    "tabQuality": "Quality"
+    "tabQuality": "Quality",
+    "lineComments_one": "Line comments ({{count}})",
+    "lineComments_other": "Line comments ({{count}})",
+    "lineCommentsHint": "Every comment on a code line, including those whose line changed since and no longer shows in Changes."
   },
   "tree": {
     "title": "Project",

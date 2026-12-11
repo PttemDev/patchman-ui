@@ -1,18 +1,24 @@
 {
-  "tabs": {
-    "auditLogs": "Audit Logs",
-    "activity": "Activity"
-  },
   "logs": {
     "countOne": "{{count}} log",
     "countOther": "{{count}} logs",
+    "shownOf": "{{shown}} of {{total}}",
     "empty": "No audit logs"
   },
-  "activity": {
-    "countOne": "{{count}} activity",
-    "countOther": "{{count}} activities",
-    "empty": "No recent activity"
+  "filters": {
+    "allActions": "All",
+    "allResources": "All resources",
+    "other": "Other"
   },
+  "detail": {
+    "time": "Time",
+    "request": "Request",
+    "resourceId": "ID",
+    "ip": "IP",
+    "userAgent": "Client"
+  },
+  "loadMore": "Load more",
+  "refresh": "Refresh",
   "time": {
     "justNow": "just now",
     "minutesAgo": "{{count}}m ago",

@@ -12,6 +12,9 @@ import { agentCommand, canLaunchAgent, loadExtraTools, toolNames, withNote } fro
 // panel closes; reopening it re-attaches (one run per key). The agent can
 // still ask for permission in the embedded terminal.
 
+// A run key names one piece of work (an MR round carries its head commit):
+// after a new commit the card starts fresh instead of re-attaching an agent
+// that worked on the old head (it stays in its terminal tab).
 const runs = new Map<string, string>(); // run key → terminal session id
 const autoStarted = new Set<string>(); // autoStart tokens already used (one start per click)
 
@@ -63,20 +66,25 @@ export function AgentRunCard({ runKey, prompt: basePrompt, tools, title, hint, d
     return () => { alive = false; detach(); };
   }, [sid]);
 
-  // Session ended (shell closed / stopped) → ended.
+  // Session ended (shell closed / stopped) → ended. Checked at once too: a
+  // run that ended while the card was closed must not come back as running.
   useEffect(() => {
     if (!sid) return;
     let unsub = () => {};
+    let alive = true;
     void import('@/components/terminal/terminalSessions').then((m) => {
-      unsub = m.useTerminalSessions.subscribe((s) => {
+      if (!alive) return;
+      const check = (s: { sessions: { id: string; state: string }[] }) => {
         const ses = s.sessions.find((x) => x.id === sid);
         if (!ses || ses.state === 'closed' || ses.state === 'cancelled') {
           setPhase((p) => (p === 'done' ? p : 'ended'));
-          runs.delete(runKey);
+          if (runs.get(runKey) === sid) runs.delete(runKey);
         }
-      });
+      };
+      check(m.useTerminalSessions.getState());
+      unsub = m.useTerminalSessions.subscribe(check);
     });
-    return () => unsub();
+    return () => { alive = false; unsub(); };
   }, [sid, runKey]);
 
   // Poll for the agent's result; when it lands, refresh and let the agent exit.
@@ -100,22 +108,32 @@ export function AgentRunCard({ runKey, prompt: basePrompt, tools, title, hint, d
     const id = m.createSession('shell');
     runs.set(runKey, id);
     setSid(id);
+    // "; exit": the shell ends with the agent, so the card shows the run as
+    // over instead of "running" forever (the copied command keeps the shell).
     for (let i = 0; i < 60; i++) {
       await new Promise((r) => setTimeout(r, 150));
-      if (m.sendCommand(id, cmd, true)) { setPhase('running'); return; }
+      if (m.sendCommand(id, `${cmd}; exit`, true)) { setPhase('running'); return; }
     }
     setPhase('ended');
     toast({ title: t('review.launchFailed'), variant: 'destructive' });
   }, [cmd, runKey, t, toast]);
 
   // The queue's "Review / Verify with my agent" opens the panel and starts the
-  // agent in one click (QA_MR_LOOP_RFC Q1.a). An already running session is
-  // re-attached instead (phase 'running').
+  // agent in one click (QA_MR_LOOP_RFC Q1.a). A live session is re-attached
+  // instead; a finished one (its shell closed) is replaced by a new run.
   useEffect(() => {
-    if (!autoStart || !desktop || autoStarted.has(autoStart) || phase !== 'idle') return;
+    if (!autoStart || !desktop || autoStarted.has(autoStart) || phase === 'starting') return;
     autoStarted.add(autoStart);
-    void start();
-  }, [autoStart, desktop, phase, start]);
+    void (async () => {
+      const prev = runs.get(runKey);
+      if (prev) {
+        const m = await import('@/components/terminal/terminalSessions');
+        const ses = m.useTerminalSessions.getState().sessions.find((x) => x.id === prev);
+        if (ses && (ses.state === 'open' || ses.state === 'connecting')) return;
+      }
+      void start();
+    })();
+  }, [autoStart, desktop, phase, runKey, start]);
 
   const stop = async () => {
     if (!sid) return;

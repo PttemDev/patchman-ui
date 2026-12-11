@@ -1825,7 +1825,7 @@ export interface QASettings {
   reviewGuide?: string;
 }
 
-export type QASignalKind = 'stuck' | 'unverifiedFixes' | 'awaitingReview' | 'noJira' | 'jiraMismatch' | 'noTests' | 'large' | 'collision' | 'aiAssisted';
+export type QASignalKind = 'stuck' | 'authorReplied' | 'unverifiedFixes' | 'awaitingReview' | 'noJira' | 'jiraMismatch' | 'noTests' | 'large' | 'collision' | 'aiAssisted';
 
 export interface QASignal { kind: QASignalKind; reason?: string }
 
@@ -1877,11 +1877,13 @@ export interface QARadarMR {
   signals: QASignal[];
   collidesWith: string[];
   /** AI review at the current head (null = none). */
-  review: { id: string; status: QAReview['status']; pending: number; posted: number } | null;
+  review: { id: string; status: QAReview['status']; pending: number; posted: number; clean?: boolean } | null;
   /** Posted findings of an earlier review still waiting for a fix check. */
   openFindings?: number;
   /** The fix check at this head, if one was submitted. */
   verifyId?: string;
+  /** Open posted findings whose thread the MR author answered last. */
+  replied?: number;
   /** "Hazır mı?" + "Top kimde?" at the head (QA_MR_LOOP_RFC Q1.b). */
   readiness?: QAReadiness;
 }
@@ -2047,7 +2049,7 @@ export interface QARadarResult {
 
 export interface QAInboxItem {
   ref: string;
-  kind: 'review' | 'verify' | 'stuck' | 'test';
+  kind: 'review' | 'verify' | 'stuck' | 'test' | 'replied';
   reason?: string;
   mr?: QARadarMR;
   issue?: QARadarJira;
@@ -2086,8 +2088,10 @@ export interface QAReviewFinding {
   /** Latest fix-check verdict, at commit verifiedSha. */
   verdict?: QAVerdict;
   verifiedSha?: string;
-  /** The thread was resolved from PatchMan after a verified fix. */
+  /** The thread was resolved from PatchMan (after a verified fix, or a person's own decision). */
   resolved?: boolean;
+  /** Who resolved it from PatchMan (user id). */
+  resolvedBy?: string;
   /** Carried from an earlier round ("<reviewId>/<id>"), judged not fixed there. */
   carriedFrom?: string;
   /** This finding was carried into a later round (its copy). */
@@ -2105,6 +2109,35 @@ export interface QAFindingVerdict {
   /** What a person sent: resolved | replied. */
   applied?: 'resolved' | 'replied';
   applyError?: string;
+  /** A person chose this row's action themselves, whatever the verdict. */
+  personAction?: 'resolve' | 'reply';
+  /** The verdict before a re-check changed it. */
+  previous?: QAVerdict;
+}
+
+/** A comment on the MR (GitLab note / GitHub comment) after PatchMan posted. */
+export interface QAThreadNote {
+  id: string;
+  author: string;
+  username: string;
+  body: string;
+  at: string;
+}
+
+/** The thread of one posted finding: what people replied (system notes left out). */
+export interface QAFindingThread {
+  replies: QAThreadNote[];
+  /** GitLab only; absent = unknown. */
+  resolved?: boolean;
+  /** The MR author wrote the newest reply: the reviewer's move. */
+  authorReplied?: boolean;
+}
+
+/** GET /qa/threads: threads keyed "<reviewId>/<findingId>" and the MR's other comments since the first post. */
+export interface QAThreads {
+  threads: Record<string, QAFindingThread>;
+  general: QAThreadNote[];
+  author: string;
 }
 
 /** A fix check: an agent's verdicts on posted findings after new commits. */
@@ -2122,6 +2155,9 @@ export interface QAVerification {
   summary: string;
   verdicts: QAFindingVerdict[];
   counts: Record<string, number>;
+  /** A re-check at the same commit someone asked for ('' / absent = none running). */
+  recheckBy?: string;
+  recheckAt?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -2139,6 +2175,8 @@ export interface QAReview {
   title: string;
   webUrl: string;
   status: 'claimed' | 'draft' | 'posted' | 'discarded' | 'stale';
+  /** Finished by a person with nothing to fix (status is then "posted"). */
+  clean?: boolean;
   /** round = a round check (verdicts + new changes); absent = a full review. */
   kind?: 'round' | '';
   claimedBy: string;

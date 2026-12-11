@@ -9,12 +9,16 @@ import type { QAInboxItem, QAInboxResult } from '@/types';
 import { openQAHub } from './openQAHub';
 import { inboxItemKey } from './qaRadarUtil';
 import { notifySystem } from '@/lib/desktopNotify';
+import { isDesktop } from '@/lib/platform';
+import { useSecurityStore } from '@/lib/securityClient';
 
 const POLL_MS = 2 * 60 * 1000;
 const DIGEST_KEY = 'patchman.qa.digest.lastDay';
 
-// Polls the Inbox of the current QA space every 2 minutes while the app is
-// open and visible (CR_QA_P0_PLAN P0.c). New items (by ref + head commit)
+// Polls the Inbox of the current QA space every 2 minutes (CR_QA_P0_PLAN
+// P0.c): in a browser while the tab is visible; in the desktop app also while
+// the window is closed to the menu bar, which is when a system notification
+// matters most (the webview is throttled there, not suspended). New items (by ref + head commit)
 // raise at most one bundled notification per poll: an in-app toast, plus a
 // system notification (native in the desktop app) when the app is in the
 // background. At the space's digest hour it shows a "Today" summary once a
@@ -48,7 +52,9 @@ export function QAInboxPoller() {
           action: <ToastAction altText={tr('inbox.open')} onClick={() => openQAHub('inbox')}>{tr('inbox.open')}</ToastAction>,
         });
         // System notification when the app isn't in front (desktop: native).
-        if (document.hidden || !document.hasFocus()) void notifySystem(title, body);
+        // A locked app shows no MR title on the lock screen.
+        const locked = useSecurityStore.getState().snap?.locked ?? false;
+        if (document.hidden || !document.hasFocus()) void notifySystem(title, locked ? undefined : body);
       }
       // Daily "Today" summary at the space's digest hour.
       const hour = inbox.digestHour;
@@ -67,8 +73,9 @@ export function QAInboxPoller() {
         }
       }
     };
+    const desktop = isDesktop();
     const tick = async () => {
-      if (stopped || document.hidden) return;
+      if (stopped || (document.hidden && !desktop)) return;
       const inbox = await fetchInbox();
       if (inbox && !stopped && inbox.links.length > 0) notify(inbox);
     };

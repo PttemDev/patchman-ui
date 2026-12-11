@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  AlarmClock, AlertOctagon, BellRing, ClipboardCheck, Eye, ExternalLink, FlaskConical, ListChecks, Loader2, RefreshCw, Settings2, Sun,
+  AlarmClock, AlertOctagon, BellRing, ClipboardCheck, Eye, ExternalLink, FlaskConical, ListChecks, Loader2, MessageSquareReply, RefreshCw, Settings2, Sun,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -20,6 +20,7 @@ import type { QASection } from './sections';
 
 const KINDS: { kind: QAInboxItem['kind']; icon: typeof Eye; tone: string }[] = [
   { kind: 'review', icon: Eye, tone: 'text-sky-600 dark:text-sky-400' },
+  { kind: 'replied', icon: MessageSquareReply, tone: 'text-indigo-600 dark:text-indigo-400' },
   { kind: 'verify', icon: ListChecks, tone: 'text-teal-600 dark:text-teal-400' },
   { kind: 'stuck', icon: AlertOctagon, tone: 'text-red-600 dark:text-red-400' },
   { kind: 'test', icon: FlaskConical, tone: 'text-violet-600 dark:text-violet-400' },
@@ -76,7 +77,7 @@ export function InboxSection({ onNavigate }: { onNavigate?: (s: QASection) => vo
   return (
     <div className="space-y-5">
       {/* Today */}
-      <div className="grid gap-3 @2xl:grid-cols-2 @4xl:grid-cols-4">
+      <div className="grid gap-3 @2xl:grid-cols-3 @4xl:grid-cols-5">
         {KINDS.map(({ kind, icon: Icon, tone }) => (
           <div key={kind} className="rounded-xl border bg-gradient-to-br from-muted/40 to-transparent p-4">
             <div className={cn('flex items-center gap-2 text-xs font-medium', tone)}><Icon className="h-4 w-4" />{t(`inbox.kind.${kind}`)}</div>
@@ -149,7 +150,7 @@ export function InboxSection({ onNavigate }: { onNavigate?: (s: QASection) => vo
                   </div>
                   <div className="flex shrink-0 items-center gap-1">
                     {it.mr ? (
-                      <Button size="sm" variant="secondary" className="h-7 text-xs" onClick={() => { setOpenReview(it.kind === 'verify'); setOpen(it.mr!); }}>{t('inbox.open')}</Button>
+                      <Button size="sm" variant="secondary" className="h-7 text-xs" onClick={() => { setOpenReview(it.kind === 'verify' || it.kind === 'replied'); setOpen(it.mr!); }}>{t('inbox.open')}</Button>
                     ) : it.issue?.url ? (
                       <Button size="sm" variant="secondary" className="h-7 gap-1 text-xs" asChild>
                         <a href={it.issue.url} target="_blank" rel="noreferrer"><ExternalLink className="h-3 w-3" />{t('inbox.openJira')}</a>

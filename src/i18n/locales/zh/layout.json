@@ -18,7 +18,7 @@
     "mock": "Mock 服务器",
     "websocket": "WebSocket",
     "cookies": "Cookie",
-    "audit": "审计与活动",
+    "audit": "审计日志",
     "notes": "笔记与 Brain",
     "dashboards": "仪表盘",
     "plugins": "插件"

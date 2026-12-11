@@ -69,7 +69,8 @@
     "body": "Body",
     "auth": "Auth",
     "preRequest": "Pre-request",
-    "tests": "Tests"
+    "tests": "Tests",
+    "hasContent": "has content"
   },
   "toolbar": {
     "proxy": "Proxy",
