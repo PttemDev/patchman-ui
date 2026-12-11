@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PatchMan: açık kaynak API istemcisi ve backend çalışma alanı (MCP)</title>
+<meta name="description" content="PatchMan ücretsiz ve açık kaynak (MIT) bir API istemcisi ve backend çalışma alanıdır: HTTP istekleri gönderin, veritabanlarını sorgulayın, Redis, Kafka ve Kubernetes'e bakın, test ve yük testi çalıştırın; AI ajanlarınız da bunları MCP ile yapsın. macOS, Windows ve Linux masaüstü uygulaması ya da ekibiniz için kendi sunucunuz.">
+<link rel="canonical" href="https://pttemdev.github.io/patchman-ui/tr/">
+<link rel="alternate" hreflang="en" href="https://pttemdev.github.io/patchman-ui/">
+<link rel="alternate" hreflang="tr" href="https://pttemdev.github.io/patchman-ui/tr/">
+<link rel="alternate" hreflang="x-default" href="https://pttemdev.github.io/patchman-ui/">
+<meta name="robots" content="index, follow">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PatchMan">
+<meta property="og:title" content="PatchMan: açık kaynak API istemcisi ve backend çalışma alanı">
+<meta property="og:description" content="İstekler, veritabanları, Redis, Kafka, Kubernetes, testler ve yük testleri tek uygulamada; AI ajanları için 150'den fazla araçlı bir MCP sunucusu. MIT lisanslı, masaüstü ya da kendi sunucunuzda.">
+<meta property="og:url" content="https://pttemdev.github.io/patchman-ui/tr/">
+<meta property="og:image" content="https://pttemdev.github.io/patchman-ui/assets/og.png">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="PatchMan: açık kaynak API istemcisi ve backend çalışma alanı">
+<meta name="twitter:description" content="İstekler, veritabanları, Redis, Kafka, Kubernetes, testler ve AI ajanları için MCP sunucusu tek, MIT lisanslı bir uygulamada.">
+<meta name="twitter:image" content="https://pttemdev.github.io/patchman-ui/assets/og.png">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="stylesheet" href="../assets/site.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "PatchMan",
+  "inLanguage": "tr",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "macOS, Windows, Linux, Web",
+  "description": "Açık kaynak API istemcisi ve backend çalışma alanı: HTTP istekleri; veritabanı, Redis, Elasticsearch, Kafka, RabbitMQ, S3, Kubernetes ve Google Cloud tarayıcıları; testler, yük testleri, panolar ve notlar; AI ajanları için MCP sunucusu.",
+  "url": "https://pttemdev.github.io/patchman-ui/tr/",
+  "downloadUrl": "https://github.com/PttemDev/patchman-ui/releases/latest",
+  "screenshot": "https://pttemdev.github.io/patchman-ui/assets/01-request-builder.jpg",
+  "license": "https://opensource.org/licenses/MIT",
+  "isAccessibleForFree": true,
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "TRY" },
+  "codeRepository": "https://github.com/PttemDev/patchman-ui"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "inLanguage": "tr",
+  "mainEntity": [
+    {"@type": "Question", "name": "PatchMan ücretsiz mi?", "acceptedAnswer": {"@type": "Answer", "text": "Evet. PatchMan MIT lisanslı açık kaynak bir yazılımdır. Masaüstü uygulaması da sunucu da ücretsizdir."}},
+    {"@type": "Question", "name": "Sunucu ya da hesap gerekiyor mu?", "acceptedAnswer": {"@type": "Answer", "text": "Hayır. Masaüstü uygulaması kendi backend'ini bilgisayarınızda çalıştırır ve hesap olmadan çevrimdışı da çalışır. Ekipler koleksiyon, bağlantı ve notları paylaşmak için patchman-api'yi kendi sunucularında çalıştırabilir."}},
+    {"@type": "Question", "name": "Postman koleksiyonlarımı aktarabilir miyim?", "acceptedAnswer": {"@type": "Answer", "text": "Evet. PatchMan Postman koleksiyonlarını, OpenAPI / Swagger, cURL ve WSDL'i içe aktarır."}},
+    {"@type": "Question", "name": "Hangi AI ajanları PatchMan ile çalışır?", "acceptedAnswer": {"@type": "Answer", "text": "Claude Code, Claude Desktop ya da Cursor gibi her MCP istemcisi. PatchMan, token başına izinlerle 150'den fazla araç sunan bir MCP sunucusudur."}}
+  ]
+}
+</script>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./"><img src="../assets/favicon.svg" alt="" width="26" height="26">PatchMan</a>
+    <nav class="links" aria-label="Ana menü">
+      <a class="hide-sm" href="#ozellikler">Özellikler</a>
+      <a class="hide-sm" href="#mcp">AI ajanları</a>
+      <a class="hide-sm" href="#indir">İndir</a>
+      <a href="https://github.com/PttemDev/patchman-ui/wiki/Home">Rehber</a>
+      <a href="https://github.com/PttemDev/patchman-ui">GitHub</a>
+      <a href="../" hreflang="en" lang="en">English</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="wrap">
+    <h1>Açık kaynak API istemcisi<br>ve backend çalışma alanı</h1>
+    <p class="lead">İstek gönderin, veritabanlarını sorgulayın, Redis, Kafka ve Kubernetes'e bakın, test ve yük testi çalıştırın, mimari çizin ve runbook'larınızı tutun: hepsi tek uygulamada. AI ajanlarınız da bunların hepsini MCP ile yapabilir.</p>
+    <div class="cta">
+      <a class="btn primary" href="https://github.com/PttemDev/patchman-ui/releases/latest">macOS, Windows, Linux için indir</a>
+      <a class="btn" href="https://github.com/PttemDev/patchman-ui">GitHub'da incele</a>
+    </div>
+    <p class="note">Ücretsiz ve MIT lisanslı · Hesapsız, çevrimdışı çalışır · Ekibiniz için kendi sunucunuzda</p>
+    <div class="shot"><img src="../assets/01-request-builder.jpg" width="1440" height="900" alt="PatchMan istek ekranı: solda koleksiyon ağacı, sağda JSON gövdeli bir POST isteği ve 201 cevabı"></div>
+  </div>
+</section>
+
+<section id="ozellikler" class="soft">
+  <div class="wrap">
+    <h2>Bir backend'in etrafındaki iş için tek uygulama</h2>
+    <p class="sub">PatchMan, Postman tarzı bir API istemcisi olarak başladı. Şimdi HTTP istemcisinin yanında, normalde tek tek açacağınız araçlar da var.</p>
+    <div class="grid">
+      <div class="card"><h3>API istemcisi</h3><p>REST, GraphQL, SOAP ve WebSocket. JSON, form, multipart ve binary gövdeler; Bearer, Basic, API key, OAuth 2.0, Digest, AWS Signature, Hawk ve NTLM kimlik doğrulaması; ortamlar, pre-request ve test script'leri, cURL, Python, JavaScript, Go, Java ve daha fazlası için kod üretimi.</p></div>
+      <div class="card"><h3>Postman'dan aktarım</h3><p>Postman koleksiyonlarını, OpenAPI / Swagger, cURL ve WSDL'i içe aktarın. Bir koleksiyonu OpenAPI adresinden yeniden eşitleyin.</p></div>
+      <div class="card"><h3>Veritabanları</h3><p>PostgreSQL, MySQL, SQL Server, MongoDB ve BigQuery; şema tarayıcısı, otomatik tamamlama, sonuç tablosu, grafikler ve dışa aktarma.</p></div>
+      <div class="card"><h3>Redis, Kafka, RabbitMQ</h3><p>Tipli değerler ve TTL'lerle anahtar tarayıcısı, topic'ler ve consumer lag, kuyruk önizleme, mesaj yayınlama ve DLQ taşıma.</p></div>
+      <div class="card"><h3>Kubernetes ve bulut</h3><p>Kaynaklar, pod logları, exec terminali ve metrikler; Elasticsearch, S3 ve Google Cloud (Storage, Pub/Sub, GKE, Logging).</p></div>
+      <div class="card"><h3>Git ve CI/CD</h3><p>Satır yorumlarıyla GitLab ve GitHub merge request'leri, loglarıyla pipeline'lar ve Actions, yerel Git çalışma alanı.</p></div>
+      <div class="card"><h3>Testler ve yük testleri</h3><p>Kontrollü ve değer çıkaran test case'ler, klasör çalıştırma ve geçmiş, JUnit içe aktarma, canlı sonuçlu yük testleri.</p></div>
+      <div class="card"><h3>CR + QA Hub</h3><p>Merge request'leri izleyin, kendi AI ajanınıza tur tur inceletin, Jira'dan test case taslakları çıkarın, raporları Slack ya da Teams'e gönderin.</p></div>
+      <div class="card"><h3>Panolar ve notlar</h3><p>Canlı ortak çalışmalı Excalidraw panoları, backlink'li markdown notlar ve ajanlarınızın paylaştığı uzun süreli bir hafıza.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="mcp">
+  <div class="wrap">
+    <h2>AI ajanları için (MCP)</h2>
+    <p class="sub">PatchMan, 150'den fazla araca sahip bir Model Context Protocol sunucusudur. Claude Code, Claude Desktop, Cursor ve diğer MCP istemcileri, token başına izinlerle sınırlı olarak istek gönderebilir, veri sorgulayabilir, test case açabilir, diyagram çizebilir ve ortak bir hafıza tutabilir. Araç cevaplarında gizli değerler maskelenir.</p>
+    <div class="grid">
+      <div class="card"><h3>Uzak</h3><p>Kişisel token ile <code>https://&lt;sunucunuz&gt;/api/mcp</code> adresinde Streamable HTTP. Araçlar sunucunun eriştiği yerlere ulaşır.</p></div>
+      <div class="card"><h3>Yerel</h3><p>Masaüstü uygulamasının stdio köprüsü. Araçlar bilgisayarınızın eriştiği yerlere, localhost ve VPN dahil, ulaşır.</p></div>
+      <div class="card"><h3>Yalın araç modu</h3><p>İstemci kısa bir temel araç listesi isteyip kalanları gerektiğinde bulabilir; böylece ajanın bağlamı küçük kalır.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="soft">
+  <div class="wrap">
+    <h2>Ekran görüntüleri</h2>
+    <div class="gallery">
+      <figure><img loading="lazy" src="../assets/03-database-query.jpg" width="1440" height="900" alt="Sonuç tablolu SQL düzenleyicisi"><figcaption>Veritabanı düzenleyicisi ve sonuç tablosu</figcaption></figure>
+      <figure><img loading="lazy" src="../assets/04-redis-browser.jpg" width="1440" height="900" alt="Redis anahtar tarayıcısı"><figcaption>Redis anahtar tarayıcısı</figcaption></figure>
+      <figure><img loading="lazy" src="../assets/06-qa-test-case.jpg" width="1440" height="900" alt="Adımları ve kontrolleri olan test case"><figcaption>Kontrollü test case'ler</figcaption></figure>
+      <figure><img loading="lazy" src="../assets/07-load-test.jpg" width="1440" height="900" alt="Canlı grafikli yük testi"><figcaption>Canlı sonuçlu yük testi</figcaption></figure>
+      <figure><img loading="lazy" src="../assets/08-whiteboard.jpg" width="1440" height="900" alt="Panoda mimari diyagram"><figcaption>Panolar</figcaption></figure>
+      <figure><img loading="lazy" src="../assets/12-mcp-settings.jpg" width="1440" height="900" alt="Token ve istemci ayarlarıyla MCP ayarları"><figcaption>MCP ayarları ve token'lar</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section id="indir">
+  <div class="wrap">
+    <h2>İndir</h2>
+    <p class="sub">Masaüstü uygulamasını <a href="https://github.com/PttemDev/patchman-ui/releases/latest">son GitHub sürümünden</a> indirin. Uygulama kendini günceller.</p>
+    <div class="table-wrap">
+      <table>
+        <tr><th>Platform</th><th>Dosya</th><th>Not</th></tr>
+        <tr><td>macOS (Apple Silicon)</td><td><code>.dmg</code></td><td>Apple tarafından imzalı ve notarize</td></tr>
+        <tr><td>Windows 10/11 (x64)</td><td><code>setup.exe</code> ya da <code>.msi</code></td><td>Önizleme, kod imzası yok</td></tr>
+        <tr><td>Linux (x64)</td><td><code>.AppImage</code> ya da <code>.deb</code></td><td>Önizleme, WebKitGTK 4.1 gerekir</td></tr>
+      </table>
+    </div>
+    <p class="note">Ekip olarak kullanmak için <a href="https://github.com/PttemDev/patchman-api">patchman-api</a>'yi (Go, PostgreSQL) kendi sunucunuzda çalıştırın, web ya da masaüstü uygulamasından giriş yapın. Bkz. <a href="https://github.com/PttemDev/patchman-ui/wiki/Sunucu-Kurulumu">Sunucu kurulumu</a>.</p>
+  </div>
+</section>
+
+<section class="soft">
+  <div class="wrap">
+    <h2>Sorular</h2>
+    <details><summary>PatchMan ücretsiz mi?</summary><p>Evet. PatchMan MIT lisanslı açık kaynak bir yazılımdır. Masaüstü uygulaması da sunucu da ücretsizdir.</p></details>
+    <details><summary>Sunucu ya da hesap gerekiyor mu?</summary><p>Hayır. Masaüstü uygulaması kendi backend'ini bilgisayarınızda çalıştırır ve hesap olmadan çevrimdışı da çalışır. Ekipler koleksiyon, bağlantı ve notları paylaşmak için patchman-api'yi kendi sunucularında çalıştırabilir.</p></details>
+    <details><summary>Postman koleksiyonlarımı aktarabilir miyim?</summary><p>Evet. PatchMan Postman koleksiyonlarını, OpenAPI / Swagger, cURL ve WSDL'i içe aktarır.</p></details>
+    <details><summary>Hangi AI ajanları PatchMan ile çalışır?</summary><p>Claude Code, Claude Desktop ya da Cursor gibi her MCP istemcisi. PatchMan, token başına izinlerle 150'den fazla araç sunan bir MCP sunucusudur.</p></details>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>PatchMan · MIT Lisansı</span>
+    <span><a href="https://github.com/PttemDev/patchman-ui">patchman-ui</a> · <a href="https://github.com/PttemDev/patchman-api">patchman-api</a> · <a href="https://github.com/PttemDev/patchman-ui/wiki/Home">Rehber</a> · <a href="https://github.com/PttemDev/patchman-ui/releases">Sürümler</a> · <a href="../" hreflang="en">English</a></span>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PatchMan: open-source API client and backend workbench with MCP</title>
+<meta name="description" content="PatchMan is a free, open-source (MIT) API client and backend workbench: send HTTP requests, query databases, browse Redis, Kafka and Kubernetes, run tests and load tests, and let AI agents do it over MCP. Desktop app for macOS, Windows and Linux, or self-host it for your team.">
+<link rel="canonical" href="https://pttemdev.github.io/patchman-ui/">
+<link rel="alternate" hreflang="en" href="https://pttemdev.github.io/patchman-ui/">
+<link rel="alternate" hreflang="tr" href="https://pttemdev.github.io/patchman-ui/tr/">
+<link rel="alternate" hreflang="x-default" href="https://pttemdev.github.io/patchman-ui/">
+<meta name="robots" content="index, follow">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PatchMan">
+<meta property="og:title" content="PatchMan: open-source API client and backend workbench">
+<meta property="og:description" content="Requests, databases, Redis, Kafka, Kubernetes, tests and load tests in one app, and an MCP server with more than 150 tools for AI agents. MIT licensed, self-hosted or desktop.">
+<meta property="og:url" content="https://pttemdev.github.io/patchman-ui/">
+<meta property="og:image" content="https://pttemdev.github.io/patchman-ui/assets/og.png">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="tr_TR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="PatchMan: open-source API client and backend workbench">
+<meta name="twitter:description" content="Requests, databases, Redis, Kafka, Kubernetes, tests and an MCP server for AI agents in one MIT-licensed app.">
+<meta name="twitter:image" content="https://pttemdev.github.io/patchman-ui/assets/og.png">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="stylesheet" href="assets/site.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "PatchMan",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "macOS, Windows, Linux, Web",
+  "description": "Open-source API client and backend workbench: HTTP requests, databases, Redis, Elasticsearch, Kafka, RabbitMQ, S3, Kubernetes and Google Cloud browsers, tests, load tests, whiteboards and notes, plus an MCP server for AI agents.",
+  "url": "https://pttemdev.github.io/patchman-ui/",
+  "downloadUrl": "https://github.com/PttemDev/patchman-ui/releases/latest",
+  "screenshot": "https://pttemdev.github.io/patchman-ui/assets/01-request-builder.jpg",
+  "license": "https://opensource.org/licenses/MIT",
+  "isAccessibleForFree": true,
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "codeRepository": "https://github.com/PttemDev/patchman-ui",
+  "sameAs": ["https://github.com/PttemDev/patchman-ui", "https://github.com/PttemDev/patchman-api"]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {"@type": "Question", "name": "Is PatchMan free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. PatchMan is open source under the MIT license. The desktop app and the server are free to use."}},
+    {"@type": "Question", "name": "Do I need a server or an account?", "acceptedAnswer": {"@type": "Answer", "text": "No. The desktop app runs its own backend on your computer and works offline without an account. A team can self-host patchman-api to share collections, connections and notes."}},
+    {"@type": "Question", "name": "Can I import my Postman collections?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. PatchMan imports Postman collections, OpenAPI / Swagger, cURL and WSDL."}},
+    {"@type": "Question", "name": "Which AI agents work with PatchMan?", "acceptedAnswer": {"@type": "Answer", "text": "Any MCP client, such as Claude Code, Claude Desktop or Cursor. PatchMan is an MCP server with more than 150 tools and per-token permissions."}}
+  ]
+}
+</script>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./"><img src="assets/favicon.svg" alt="" width="26" height="26">PatchMan</a>
+    <nav class="links" aria-label="Main">
+      <a class="hide-sm" href="#features">Features</a>
+      <a class="hide-sm" href="#mcp">AI agents</a>
+      <a class="hide-sm" href="#download">Download</a>
+      <a href="https://github.com/PttemDev/patchman-ui/wiki">Docs</a>
+      <a href="https://github.com/PttemDev/patchman-ui">GitHub</a>
+      <a href="tr/" hreflang="tr" lang="tr">Türkçe</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="wrap">
+    <h1>The open-source API client<br>and backend workbench</h1>
+    <p class="lead">Send requests, query databases, browse Redis, Kafka and Kubernetes, run tests and load tests, draw architecture and keep runbooks in one app. Let your AI agents do all of it over MCP.</p>
+    <div class="cta">
+      <a class="btn primary" href="https://github.com/PttemDev/patchman-ui/releases/latest">Download for macOS, Windows, Linux</a>
+      <a class="btn" href="https://github.com/PttemDev/patchman-ui">View on GitHub</a>
+    </div>
+    <p class="note">Free and MIT licensed · Works offline without an account · Self-host it for your team</p>
+    <div class="shot"><img src="assets/01-request-builder.jpg" width="1440" height="900" alt="PatchMan request builder: a collection tree on the left, a POST request with a JSON body and its 201 response on the right"></div>
+  </div>
+</section>
+
+<section id="features" class="soft">
+  <div class="wrap">
+    <h2>One app for the work around a backend</h2>
+    <p class="sub">PatchMan started as a Postman-style API client. Next to the HTTP client it now has the tools you would otherwise open one by one.</p>
+    <div class="grid">
+      <div class="card"><h3>API client</h3><p>REST, GraphQL, SOAP and WebSocket. JSON, form, multipart and binary bodies; Bearer, Basic, API key, OAuth 2.0, Digest, AWS Signature, Hawk and NTLM auth; environments, pre-request and test scripts, code generation for cURL, Python, JavaScript, Go, Java and more.</p></div>
+      <div class="card"><h3>Import from Postman</h3><p>Bring Postman collections, OpenAPI / Swagger, cURL and WSDL. Re-sync a collection from its OpenAPI URL.</p></div>
+      <div class="card"><h3>Databases</h3><p>PostgreSQL, MySQL, SQL Server, MongoDB and BigQuery with a schema browser, completion, result grid, charts and export.</p></div>
+      <div class="card"><h3>Redis, Kafka, RabbitMQ</h3><p>Key browser with typed values and TTLs, topics and consumer lag, queue peek, publish and DLQ moves.</p></div>
+      <div class="card"><h3>Kubernetes and cloud</h3><p>Resources, pod logs, exec terminal and metrics; Elasticsearch, S3 and Google Cloud (Storage, Pub/Sub, GKE, Logging).</p></div>
+      <div class="card"><h3>Git and CI/CD</h3><p>GitLab and GitHub merge requests with line comments, pipelines and Actions with logs, and a local Git workspace.</p></div>
+      <div class="card"><h3>Tests and load tests</h3><p>Test cases with checks and extracted values, folder runs and history, JUnit import, and load tests with live results.</p></div>
+      <div class="card"><h3>CR + QA Hub</h3><p>Watch merge requests, have your own AI agent review them round by round, draft test cases from Jira and post reports to Slack or Teams.</p></div>
+      <div class="card"><h3>Whiteboards and notes</h3><p>Excalidraw boards with live collaboration, markdown notes with backlinks, and a long-term memory your agents share.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="mcp">
+  <div class="wrap">
+    <h2>Built for AI agents (MCP)</h2>
+    <p class="sub">PatchMan is a Model Context Protocol server with more than 150 tools. Claude Code, Claude Desktop, Cursor and other MCP clients can send requests, query data, file test cases, draw diagrams and keep a shared memory, limited by per-token permissions. Secrets are masked in tool replies.</p>
+    <div class="grid">
+      <div class="card"><h3>Remote</h3><p>Streamable HTTP at <code>https://&lt;your-server&gt;/api/mcp</code> with a personal token. Tools reach what the server reaches.</p></div>
+      <div class="card"><h3>Local</h3><p>The desktop app's stdio bridge. Tools reach what your computer reaches, including localhost and VPN.</p></div>
+      <div class="card"><h3>Lean mode</h3><p>Clients can ask for a short core tool list and find the rest on demand, which keeps the agent's context small.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="soft">
+  <div class="wrap">
+    <h2>Screenshots</h2>
+    <div class="gallery">
+      <figure><img loading="lazy" src="assets/03-database-query.jpg" width="1440" height="900" alt="SQL editor with a result grid"><figcaption>Database editor and result grid</figcaption></figure>
+      <figure><img loading="lazy" src="assets/04-redis-browser.jpg" width="1440" height="900" alt="Redis key browser"><figcaption>Redis key browser</figcaption></figure>
+      <figure><img loading="lazy" src="assets/06-qa-test-case.jpg" width="1440" height="900" alt="Test case with steps and checks"><figcaption>Test cases with checks</figcaption></figure>
+      <figure><img loading="lazy" src="assets/07-load-test.jpg" width="1440" height="900" alt="Load test with live charts"><figcaption>Load test with live results</figcaption></figure>
+      <figure><img loading="lazy" src="assets/08-whiteboard.jpg" width="1440" height="900" alt="Architecture diagram on a whiteboard"><figcaption>Whiteboards</figcaption></figure>
+      <figure><img loading="lazy" src="assets/12-mcp-settings.jpg" width="1440" height="900" alt="MCP settings with tokens and client config"><figcaption>MCP settings and tokens</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section id="download">
+  <div class="wrap">
+    <h2>Download</h2>
+    <p class="sub">Get the desktop app from the <a href="https://github.com/PttemDev/patchman-ui/releases/latest">latest GitHub release</a>. It updates itself.</p>
+    <div class="table-wrap">
+      <table>
+        <tr><th>Platform</th><th>File</th><th>Notes</th></tr>
+        <tr><td>macOS (Apple Silicon)</td><td><code>.dmg</code></td><td>Signed and notarized by Apple</td></tr>
+        <tr><td>Windows 10/11 (x64)</td><td><code>setup.exe</code> or <code>.msi</code></td><td>Preview, not code-signed</td></tr>
+        <tr><td>Linux (x64)</td><td><code>.AppImage</code> or <code>.deb</code></td><td>Preview, needs WebKitGTK 4.1</td></tr>
+      </table>
+    </div>
+    <p class="note">For a team, self-host <a href="https://github.com/PttemDev/patchman-api">patchman-api</a> (Go, PostgreSQL) and sign in from the web or the desktop app. See <a href="https://github.com/PttemDev/patchman-ui/wiki/Self-Hosting">Self-hosting</a>.</p>
+  </div>
+</section>
+
+<section class="soft">
+  <div class="wrap">
+    <h2>Questions</h2>
+    <details><summary>Is PatchMan free?</summary><p>Yes. PatchMan is open source under the MIT license. The desktop app and the server are free to use.</p></details>
+    <details><summary>Do I need a server or an account?</summary><p>No. The desktop app runs its own backend on your computer and works offline without an account. A team can self-host patchman-api to share collections, connections and notes.</p></details>
+    <details><summary>Can I import my Postman collections?</summary><p>Yes. PatchMan imports Postman collections, OpenAPI / Swagger, cURL and WSDL.</p></details>
+    <details><summary>Which AI agents work with PatchMan?</summary><p>Any MCP client, such as Claude Code, Claude Desktop or Cursor. PatchMan is an MCP server with more than 150 tools and per-token permissions.</p></details>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>PatchMan · MIT License</span>
+    <span><a href="https://github.com/PttemDev/patchman-ui">patchman-ui</a> · <a href="https://github.com/PttemDev/patchman-api">patchman-api</a> · <a href="https://github.com/PttemDev/patchman-ui/wiki">Wiki</a> · <a href="https://github.com/PttemDev/patchman-ui/releases">Releases</a> · <a href="tr/" hreflang="tr">Türkçe</a></span>
+  </div>
+</footer>
+</body>
+</html>
