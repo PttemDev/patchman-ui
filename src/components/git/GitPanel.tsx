@@ -1449,6 +1449,26 @@ function HistoryView({
 
   useEffect(() => { load(); }, [load]);
 
+  // Commits on HEAD that no remote has yet (a push to a fork counts as
+  // pushed): marked "local" in the graph. Reloads with the view after a
+  // push / pull / fetch (reloadKey remounts it).
+  const [localOnly, setLocalOnly] = useState<Set<string>>(new Set());
+  useEffect(() => {
+    setLocalOnly(new Set());
+    if (!useLocal || !localRepoId) return;
+    let cancelled = false;
+    (async () => {
+      const remotes = ((await gitAPI.remotes(localRepoId)).data ?? []) as { name: string }[];
+      if (!remotes.length) return; // no remote: everything is local, no badge
+      const perRemote = await Promise.all(remotes.map((r) =>
+        gitAPI.outgoing(localRepoId, { remote: r.name, branch: '' }).then((res) =>
+          new Set((((res.data ?? {}) as { commits?: { sha: string }[] }).commits ?? []).map((c) => c.sha)))));
+      const [first, ...rest] = perRemote;
+      if (!cancelled) setLocalOnly(new Set([...first].filter((sha) => rest.every((set) => set.has(sha)))));
+    })().catch(() => { /* no badge; the history still loads */ });
+    return () => { cancelled = true; };
+  }, [useLocal, localRepoId]);
+
   const loadMore = useCallback(async () => {
     if (!nextPage) return;
     setLoadingMore(true);
@@ -1487,6 +1507,7 @@ function HistoryView({
           <GitCommitGraph
             commits={commits}
             refsBySha={refsBySha}
+            localOnly={localOnly}
             selectedSha={selected?.sha ?? null}
             onSelect={setSelected}
             onLoadMore={loadMore}
@@ -1544,6 +1565,21 @@ function HistoryView({
   );
 }
 
+// localCommitFiles maps the local commit-files reply (git diff-tree) to the
+// remote diff shape CommitDetail renders; contents are fetched per file.
+function localCommitFiles(data: unknown): GitFileDiff[] {
+  const list = (data ?? []) as { path: string; oldPath?: string; status: string; additions?: number; deletions?: number; binary?: boolean }[];
+  return list.map((f) => {
+    const status: GitFileDiff['status'] = f.status === 'added' || f.status === 'deleted' || f.status === 'renamed'
+      ? f.status
+      : f.status === 'copied' ? 'added' : 'modified';
+    return {
+      oldPath: f.oldPath || f.path, newPath: f.path, status, renamed: status === 'renamed',
+      binary: !!f.binary, patch: '', additions: f.additions, deletions: f.deletions,
+    };
+  });
+}
+
 // CommitDetail lists the commit's changed files and shows the selected file's
 // Monaco diff (base = parent content, modified = this commit's content).
 function CommitDetail({
@@ -1582,17 +1618,24 @@ function CommitDetail({
     setLoading(true);
     setError('');
     let cancelled = false;
-    gitAPI.commit(connId, { project, sha: commit.sha })
-      .then((res) => {
-        if (cancelled) return;
-        const d = (res.data ?? {}) as { diff?: GitFileDiff[] };
-        setFiles(d.diff ?? []);
+    // A local clone answers for every commit, including ones not pushed yet
+    // (the remote API has no such SHA and answers 422).
+    (useLocal && localRepoId
+      ? gitAPI.commitFiles(localRepoId, commit.sha).then((res) => {
+        const list = localCommitFiles(res.data);
+        // diff-tree lists nothing for a merge: ask the remote, which diffs it
+        // against its first parent (an unpushed merge then shows no files).
+        if (list.length || (commit.parents?.length ?? 0) < 2) return list;
+        return gitAPI.commit(connId, { project, sha: commit.sha })
+          .then((r) => ((r.data ?? {}) as { diff?: GitFileDiff[] }).diff ?? [], () => list);
       })
+      : gitAPI.commit(connId, { project, sha: commit.sha }).then((res) => ((res.data ?? {}) as { diff?: GitFileDiff[] }).diff ?? []))
+      .then((list) => { if (!cancelled) setFiles(list); })
       .catch((err) => { if (!cancelled) setError(extractErr(err, t('errors.loadCommit'))); })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [connId, project, commit.sha]);
+  }, [connId, project, commit.sha, useLocal, localRepoId]);
 
   const parent = commit.parents?.[0];
 
