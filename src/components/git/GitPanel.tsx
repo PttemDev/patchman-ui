@@ -348,6 +348,15 @@ export function GitPanel({ tab }: { tab: Tab }) {
     else if (folderMode && (tab.gitView === 'mrs' || tab.gitView === 'ci')) updateTab(tab.id, { gitView: 'history' });
   }, [localReposReady, tab.gitView, useLocal, folderMode, tab.id, updateTab]);
 
+  // HEAD's sha, and the remotes that have remote-tracking refs (a remote that
+  // was never fetched has none): History reloads when HEAD moves (a local
+  // commit, not an auto save) and badges only against fetched remotes.
+  const headSha = refs?.local.find((b) => b.current)?.commitSha ?? '';
+  const fetchedRemotes = useMemo(
+    () => [...new Set((refs?.remote ?? []).map((b) => b.remote ?? '').filter(Boolean))].sort().join(','),
+    [refs],
+  );
+
   // sha → branch/HEAD chips for the graph.
   const refsBySha = useMemo<Record<string, GitRef[]>>(() => {
     const out: Record<string, GitRef[]> = {};
@@ -1259,6 +1268,8 @@ export function GitPanel({ tab }: { tab: Tab }) {
                 gitRef={gitRef}
                 useLocal={useLocal}
                 localRepoId={localRepo?.id ?? ''}
+                headSha={headSha}
+                fetchedRemotes={fetchedRemotes}
                 refsBySha={refsBySha}
                 pathFilter={historyPath || undefined}
                 onClearPath={() => setHistoryPath('')}
@@ -1385,13 +1396,17 @@ function ToolbarBtn({ icon: Icon, spin, label, count, countClass, title, disable
 
 // ── History (commit DAG + commit detail) ─────────────────────────────────────
 function HistoryView({
-  connId, project, gitRef, useLocal, localRepoId, refsBySha, pathFilter, onClearPath,
+  connId, project, gitRef, useLocal, localRepoId, headSha, fetchedRemotes, refsBySha, pathFilter, onClearPath,
 }: {
   connId: string;
   project: string;
   gitRef: string;
   useLocal: boolean;
   localRepoId: string;
+  /** The clone's HEAD sha: a change (e.g. a local commit) reloads the log. */
+  headSha: string;
+  /** Comma-joined names of the remotes that have remote-tracking refs. */
+  fetchedRemotes: string;
   refsBySha: Record<string, GitRef[]>;
   /** Only commits touching this file / folder (file tree → Show History). */
   pathFilter?: string;
@@ -1445,29 +1460,30 @@ function HistoryView({
       if (seq === loadSeq.current) setLoading(false);
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [connId, project, gitRef, useLocal, localRepoId, pathFilter]);
+  }, [connId, project, gitRef, useLocal, localRepoId, pathFilter, headSha]);
 
   useEffect(() => { load(); }, [load]);
 
-  // Commits on HEAD that no remote has yet (a push to a fork counts as
-  // pushed): marked "local" in the graph. Reloads with the view after a
-  // push / pull / fetch (reloadKey remounts it).
+  // Commits on HEAD that no fetched remote has yet (a push to a fork counts
+  // as pushed): marked "local" in the graph. A remote never fetched has no
+  // remote-tracking refs and would mark all of HEAD, so it is skipped.
+  // Reloads when HEAD moves and after a push / pull / fetch (reloadKey).
   const [localOnly, setLocalOnly] = useState<Set<string>>(new Set());
   useEffect(() => {
     setLocalOnly(new Set());
-    if (!useLocal || !localRepoId) return;
+    const remotes = fetchedRemotes ? fetchedRemotes.split(',') : [];
+    // No fetched remote: nothing to compare against, no badge.
+    if (!useLocal || !localRepoId || !remotes.length) return;
     let cancelled = false;
     (async () => {
-      const remotes = ((await gitAPI.remotes(localRepoId)).data ?? []) as { name: string }[];
-      if (!remotes.length) return; // no remote: everything is local, no badge
-      const perRemote = await Promise.all(remotes.map((r) =>
-        gitAPI.outgoing(localRepoId, { remote: r.name, branch: '' }).then((res) =>
+      const perRemote = await Promise.all(remotes.map((remote) =>
+        gitAPI.outgoing(localRepoId, { remote, branch: '' }).then((res) =>
           new Set((((res.data ?? {}) as { commits?: { sha: string }[] }).commits ?? []).map((c) => c.sha)))));
       const [first, ...rest] = perRemote;
       if (!cancelled) setLocalOnly(new Set([...first].filter((sha) => rest.every((set) => set.has(sha)))));
     })().catch(() => { /* no badge; the history still loads */ });
     return () => { cancelled = true; };
-  }, [useLocal, localRepoId]);
+  }, [useLocal, localRepoId, headSha, fetchedRemotes]);
 
   const loadMore = useCallback(async () => {
     if (!nextPage) return;
