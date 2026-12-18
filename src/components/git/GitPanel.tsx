@@ -348,6 +348,15 @@ export function GitPanel({ tab }: { tab: Tab }) {
     else if (folderMode && (tab.gitView === 'mrs' || tab.gitView === 'ci')) updateTab(tab.id, { gitView: 'history' });
   }, [localReposReady, tab.gitView, useLocal, folderMode, tab.id, updateTab]);
 
+  // HEAD's sha, and the remotes that have remote-tracking refs (a remote that
+  // was never fetched has none): History reloads when HEAD moves (a local
+  // commit, not an auto save) and badges only against fetched remotes.
+  const headSha = refs?.local.find((b) => b.current)?.commitSha ?? '';
+  const fetchedRemotes = useMemo(
+    () => [...new Set((refs?.remote ?? []).map((b) => b.remote ?? '').filter(Boolean))].sort().join(','),
+    [refs],
+  );
+
   // sha → branch/HEAD chips for the graph.
   const refsBySha = useMemo<Record<string, GitRef[]>>(() => {
     const out: Record<string, GitRef[]> = {};
@@ -1259,6 +1268,8 @@ export function GitPanel({ tab }: { tab: Tab }) {
                 gitRef={gitRef}
                 useLocal={useLocal}
                 localRepoId={localRepo?.id ?? ''}
+                headSha={headSha}
+                fetchedRemotes={fetchedRemotes}
                 refsBySha={refsBySha}
                 pathFilter={historyPath || undefined}
                 onClearPath={() => setHistoryPath('')}
@@ -1385,13 +1396,17 @@ function ToolbarBtn({ icon: Icon, spin, label, count, countClass, title, disable
 
 // ── History (commit DAG + commit detail) ─────────────────────────────────────
 function HistoryView({
-  connId, project, gitRef, useLocal, localRepoId, refsBySha, pathFilter, onClearPath,
+  connId, project, gitRef, useLocal, localRepoId, headSha, fetchedRemotes, refsBySha, pathFilter, onClearPath,
 }: {
   connId: string;
   project: string;
   gitRef: string;
   useLocal: boolean;
   localRepoId: string;
+  /** The clone's HEAD sha: a change (e.g. a local commit) reloads the log. */
+  headSha: string;
+  /** Comma-joined names of the remotes that have remote-tracking refs. */
+  fetchedRemotes: string;
   refsBySha: Record<string, GitRef[]>;
   /** Only commits touching this file / folder (file tree → Show History). */
   pathFilter?: string;
@@ -1445,9 +1460,30 @@ function HistoryView({
       if (seq === loadSeq.current) setLoading(false);
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [connId, project, gitRef, useLocal, localRepoId, pathFilter]);
+  }, [connId, project, gitRef, useLocal, localRepoId, pathFilter, headSha]);
 
   useEffect(() => { load(); }, [load]);
+
+  // Commits on HEAD that no fetched remote has yet (a push to a fork counts
+  // as pushed): marked "local" in the graph. A remote never fetched has no
+  // remote-tracking refs and would mark all of HEAD, so it is skipped.
+  // Reloads when HEAD moves and after a push / pull / fetch (reloadKey).
+  const [localOnly, setLocalOnly] = useState<Set<string>>(new Set());
+  useEffect(() => {
+    setLocalOnly(new Set());
+    const remotes = fetchedRemotes ? fetchedRemotes.split(',') : [];
+    // No fetched remote: nothing to compare against, no badge.
+    if (!useLocal || !localRepoId || !remotes.length) return;
+    let cancelled = false;
+    (async () => {
+      const perRemote = await Promise.all(remotes.map((remote) =>
+        gitAPI.outgoing(localRepoId, { remote, branch: '' }).then((res) =>
+          new Set((((res.data ?? {}) as { commits?: { sha: string }[] }).commits ?? []).map((c) => c.sha)))));
+      const [first, ...rest] = perRemote;
+      if (!cancelled) setLocalOnly(new Set([...first].filter((sha) => rest.every((set) => set.has(sha)))));
+    })().catch(() => { /* no badge; the history still loads */ });
+    return () => { cancelled = true; };
+  }, [useLocal, localRepoId, headSha, fetchedRemotes]);
 
   const loadMore = useCallback(async () => {
     if (!nextPage) return;
@@ -1487,6 +1523,7 @@ function HistoryView({
           <GitCommitGraph
             commits={commits}
             refsBySha={refsBySha}
+            localOnly={localOnly}
             selectedSha={selected?.sha ?? null}
             onSelect={setSelected}
             onLoadMore={loadMore}
@@ -1544,6 +1581,21 @@ function HistoryView({
   );
 }
 
+// localCommitFiles maps the local commit-files reply (git diff-tree) to the
+// remote diff shape CommitDetail renders; contents are fetched per file.
+function localCommitFiles(data: unknown): GitFileDiff[] {
+  const list = (data ?? []) as { path: string; oldPath?: string; status: string; additions?: number; deletions?: number; binary?: boolean }[];
+  return list.map((f) => {
+    const status: GitFileDiff['status'] = f.status === 'added' || f.status === 'deleted' || f.status === 'renamed'
+      ? f.status
+      : f.status === 'copied' ? 'added' : 'modified';
+    return {
+      oldPath: f.oldPath || f.path, newPath: f.path, status, renamed: status === 'renamed',
+      binary: !!f.binary, patch: '', additions: f.additions, deletions: f.deletions,
+    };
+  });
+}
+
 // CommitDetail lists the commit's changed files and shows the selected file's
 // Monaco diff (base = parent content, modified = this commit's content).
 function CommitDetail({
@@ -1582,17 +1634,24 @@ function CommitDetail({
     setLoading(true);
     setError('');
     let cancelled = false;
-    gitAPI.commit(connId, { project, sha: commit.sha })
-      .then((res) => {
-        if (cancelled) return;
-        const d = (res.data ?? {}) as { diff?: GitFileDiff[] };
-        setFiles(d.diff ?? []);
+    // A local clone answers for every commit, including ones not pushed yet
+    // (the remote API has no such SHA and answers 422).
+    (useLocal && localRepoId
+      ? gitAPI.commitFiles(localRepoId, commit.sha).then((res) => {
+        const list = localCommitFiles(res.data);
+        // diff-tree lists nothing for a merge: ask the remote, which diffs it
+        // against its first parent (an unpushed merge then shows no files).
+        if (list.length || (commit.parents?.length ?? 0) < 2) return list;
+        return gitAPI.commit(connId, { project, sha: commit.sha })
+          .then((r) => ((r.data ?? {}) as { diff?: GitFileDiff[] }).diff ?? [], () => list);
       })
+      : gitAPI.commit(connId, { project, sha: commit.sha }).then((res) => ((res.data ?? {}) as { diff?: GitFileDiff[] }).diff ?? []))
+      .then((list) => { if (!cancelled) setFiles(list); })
       .catch((err) => { if (!cancelled) setError(extractErr(err, t('errors.loadCommit'))); })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [connId, project, commit.sha]);
+  }, [connId, project, commit.sha, useLocal, localRepoId]);
 
   const parent = commit.parents?.[0];
 

@@ -79,6 +79,8 @@
   "graph": {
     "noCommits": "No commits on this ref.",
     "headTitle": "HEAD → {{name}}",
+    "localOnly": "local",
+    "localOnlyTitle": "Not pushed to any remote yet",
     "loadMore": "Load more commits"
   },
   "commitDetail": {

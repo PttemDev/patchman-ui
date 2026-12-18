@@ -79,6 +79,8 @@
   "graph": {
     "noCommits": "Bu ref üzerinde commit yok.",
     "headTitle": "HEAD → {{name}}",
+    "localOnly": "yerel",
+    "localOnlyTitle": "Henüz hiçbir remote'a push edilmedi",
     "loadMore": "Daha fazla commit yükle"
   },
   "commitDetail": {

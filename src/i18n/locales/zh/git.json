@@ -79,6 +79,8 @@
   "graph": {
     "noCommits": "此 ref 上没有 commit。",
     "headTitle": "HEAD → {{name}}",
+    "localOnly": "本地",
+    "localOnlyTitle": "尚未推送到任何远程仓库",
     "loadMore": "加载更多 commit"
   },
   "commitDetail": {

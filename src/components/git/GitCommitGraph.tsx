@@ -15,6 +15,8 @@ interface GitCommitGraphProps {
   commits: GitCommit[];
   /** sha → refs whose tip is that commit (branch chips / HEAD). */
   refsBySha?: Record<string, GitRef[]>;
+  /** SHAs not on the remote yet (unpushed): shown with a "local" badge. */
+  localOnly?: Set<string>;
   selectedSha?: string | null;
   onSelect: (commit: GitCommit) => void;
   onLoadMore?: () => void;
@@ -112,7 +114,7 @@ interface Edge {
 // commit, and ref chips on branch/HEAD tips. The SVG overlays the row list
 // (pointer-events-none) so a click anywhere on a row selects that commit.
 export function GitCommitGraph({
-  commits, refsBySha, selectedSha, onSelect, onLoadMore, hasMore, loadingMore,
+  commits, refsBySha, localOnly, selectedSha, onSelect, onLoadMore, hasMore, loadingMore,
 }: GitCommitGraphProps) {
   const { t } = useTranslation('git');
   const { cols, lanesAfter, laneCount } = useMemo(() => computeGraph(commits), [commits]);
@@ -232,6 +234,14 @@ export function GitCommitGraph({
                   {r.name}
                 </span>
               ))}
+              {localOnly?.has(c.sha) && (
+                <span
+                  className="shrink-0 rounded px-1.5 py-0.5 text-[9px] font-semibold leading-none bg-amber-500/15 text-amber-600 dark:text-amber-400"
+                  title={t('graph.localOnlyTitle')}
+                >
+                  {t('graph.localOnly')}
+                </span>
+              )}
               <span className="font-mono text-[10px] text-muted-foreground shrink-0 w-14 truncate">
                 {c.shortSha}
               </span>
