@@ -486,6 +486,8 @@ Re-checked for 1.82.0 (December 2026): `npm run build`, `npm run check:i18n` and
 
 Re-checked for 1.85.0 (December 2026): `npm run build`, `npm run check:i18n` and `npx tsc -p tsconfig.app.json --noEmit` pass; the changes since 1.82.0 (1.83.0 to 1.85.0: MCP lean mode switch, Audit Logs panel, CR + QA finding replies and decisions, two-way MR conflict resolve, the open request highlighted in the sidebar) were scanned for secrets, internal hostnames and personal names. The desktop shell keeps timers running while the window is closed to the menu bar (WKWebView background throttling), so Inbox notifications keep coming.
 
+Re-checked for 1.85.1 (December 2026): `npm run build`, `npm run check:i18n` and `npx tsc -p tsconfig.app.json --noEmit` pass; the changes since 1.85.0 (community PR #2: unpushed commits open from the local clone) were reviewed and scanned for secrets, internal hostnames and personal names. The change only reads from the local clone.
+
 Dependency notes: `xlsx` is installed from the SheetJS CDN (`0.20.3`) because newer releases are not published to npm, and `package.json` uses `overrides` to pin patched versions of `lodash-es`, `dompurify` and `nanoid`.
 
 These checks are a point-in-time snapshot, not a security audit. Run `npm audit` regularly. To report a vulnerability, see [SECURITY.md](SECURITY.md).

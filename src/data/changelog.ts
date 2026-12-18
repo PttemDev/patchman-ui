@@ -7,6 +7,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.85.1',
+    date: '2026-12-18',
+    title: 'Unpushed commits open from the local clone, pod logs for AI agents',
+    changes: [
+      'Git: in History with a local clone, a commit that is not pushed yet opens its changed files instead of failing with "No commit found". Commits no fetched remote has carry a "local" badge, and History reloads after a local commit. Thanks to @alpkan (patchman-ui#2).',
+      'MCP: new read-only k8s_pod_logs tool reads a pod\'s recent log lines with timestamps, like kubectl logs: up to 2000 lines, sinceTime, the previous container after a restart, and a case-insensitive grep. Thanks to @alpkan (patchman-api#1).',
+    ],
+  },
+  {
     version: '1.85.0',
     date: '2026-12-11',
     title: 'See which request is open, edit one environment variable over MCP, security fixes',
