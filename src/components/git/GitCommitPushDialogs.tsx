@@ -304,9 +304,10 @@ export function GitCommitDialog({ open, onOpenChange, repoId, branch, onCommitte
           <Button size="sm" variant="outline" disabled={!canCommit} onClick={() => void commit(true)}>
             {t('commit.commitAndPush')}
           </Button>
-          <Button size="sm" disabled={!canCommit} onClick={() => void commit(false)} title={`⌘↵`}>
-            {busy && <Loader2 className="mr-1 h-3 w-3 animate-spin" />}
-            {amend ? t('vcs.commitDialog.amendCommit') : t('commit.commit')}
+          {/* The spinner overlays the label, so the button keeps its width while busy and the others don't shift. */}
+          <Button size="sm" className="relative" disabled={!canCommit} onClick={() => void commit(false)} title={`⌘↵`}>
+            {busy && <Loader2 className="absolute inset-0 m-auto animate-spin" />}
+            <span className={busy ? 'opacity-0' : undefined}>{amend ? t('vcs.commitDialog.amendCommit') : t('commit.commit')}</span>
           </Button>
         </div>
       </DialogContent>
@@ -567,9 +568,10 @@ export function GitPushDialog({ open, onOpenChange, repoId, connectionId, branch
                 )}
                 <div className="flex-1" />
                 <Button size="sm" variant="ghost" onClick={() => onOpenChange(false)} disabled={busy}>{t('vcs.cancel')}</Button>
-                <Button size="sm" variant={force ? 'destructive' : 'default'} disabled={busy || !target.trim() || !commits || (commits.length === 0 && !force && !tags)} onClick={() => void push()}>
-                  {busy && <Loader2 className="mr-1 h-3 w-3 animate-spin" />}
-                  {force ? t('vcs.pushDialog.forcePush') : t('vcs.pushDialog.push')}
+                {/* The spinner overlays the label, so the button keeps its width while busy and Cancel doesn't shift. */}
+                <Button size="sm" variant={force ? 'destructive' : 'default'} className="relative" disabled={busy || !target.trim() || !commits || (commits.length === 0 && !force && !tags)} onClick={() => void push()}>
+                  {busy && <Loader2 className="absolute inset-0 m-auto animate-spin" />}
+                  <span className={busy ? 'opacity-0' : undefined}>{force ? t('vcs.pushDialog.forcePush') : t('vcs.pushDialog.push')}</span>
                 </Button>
               </div>
             </div>
