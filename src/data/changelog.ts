@@ -7,6 +7,14 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.85.2',
+    date: '2026-12-22',
+    title: 'Fix: buttons moved while a commit or push was running',
+    changes: [
+      'Git: in the commit and push dialogs, the Commit and Push buttons keep their width while they are busy, so Cancel no longer slides to the left. Thanks to @alpkan (patchman-ui#3).',
+    ],
+  },
+  {
     version: '1.85.1',
     date: '2026-12-18',
     title: 'Unpushed commits open from the local clone, pod logs for AI agents',

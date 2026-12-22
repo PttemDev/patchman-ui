@@ -488,6 +488,8 @@ Re-checked for 1.85.0 (December 2026): `npm run build`, `npm run check:i18n` and
 
 Re-checked for 1.85.1 (December 2026): `npm run build`, `npm run check:i18n` and `npx tsc -p tsconfig.app.json --noEmit` pass; the changes since 1.85.0 (community PR #2: unpushed commits open from the local clone) were reviewed and scanned for secrets, internal hostnames and personal names. The change only reads from the local clone.
 
+Re-checked for 1.85.2 (December 2026): `npm run build`, `npm run check:i18n` and `npx tsc -p tsconfig.app.json --noEmit` pass; the change since 1.85.1 (community PR #3: busy buttons in the commit and push dialogs keep their width) was reviewed and scanned for secrets, internal hostnames and personal names. It changes layout only.
+
 Dependency notes: `xlsx` is installed from the SheetJS CDN (`0.20.3`) because newer releases are not published to npm, and `package.json` uses `overrides` to pin patched versions of `lodash-es`, `dompurify` and `nanoid`.
 
 These checks are a point-in-time snapshot, not a security audit. Run `npm audit` regularly. To report a vulnerability, see [SECURITY.md](SECURITY.md).
