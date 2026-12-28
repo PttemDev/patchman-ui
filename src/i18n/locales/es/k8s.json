@@ -1,4 +1,13 @@
 {
+  "usage": {
+    "used": "Uso: {{value}}",
+    "usedOf": "Uso: {{value}} ({{percent}} % del límite)",
+    "usedUnknown": "Uso desconocido",
+    "limit": "Límite: {{value}}",
+    "noLimit": "Sin límite (al menos un contenedor no lo define)",
+    "request": "Request: {{value}}",
+    "noRequest": "Sin request"
+  },
   "roles": {
     "read": "lectura",
     "write": "escritura",

@@ -1129,6 +1129,8 @@ export interface DBSchemaTable {
 export interface DBSchema {
   tables: DBSchemaTable[];
   updatedAt: number;
+  /** Mongo before 4.2 only: its server version. No scripts, index changes or $out. */
+  legacyVersion?: string;
 }
 
 export interface DBQueryResult {
@@ -3034,6 +3036,9 @@ export interface ResourceRow {
   age: string;
   node: string;
   extra?: Record<string, string>;
+  /** Pods only: requests / limits from the spec (millicores, bytes). A limit is
+   * set only when every container has one. */
+  resources?: { cpuRequest?: number; cpuLimit?: number; memRequest?: number; memLimit?: number };
 }
 
 // A pod sharing the open pod's owner (mirrors k8sclient.PodSibling/PodSiblings).

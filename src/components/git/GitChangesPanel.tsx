@@ -47,6 +47,9 @@ interface GitChangesPanelProps {
   onDirtyChange?: (dirty: boolean) => void;
   /** Jump to Source: open the file in the editor (Browse). */
   onOpenFile?: (path: string) => void;
+  /** The operation banner asked to resolve: open the Merge window, then clear. */
+  resolveRequested?: boolean;
+  onResolveRequestHandled?: () => void;
 }
 
 // The JetBrains Push dialog lives in GitPanel (shared with ⌘⇧K and the
@@ -106,7 +109,7 @@ type Selected = { path: string; staged: boolean } | null;
 // grouped into staged / unstaged / untracked, per-file AND per-hunk Stage /
 // Unstage, a commit box (message + amend) and Commit / Commit & Push. The push
 // dialog defaults to branch + MR.
-export function GitChangesPanel({ repoId, onChanged, onDirtyChange, onOpenFile }: GitChangesPanelProps) {
+export function GitChangesPanel({ repoId, onChanged, onDirtyChange, onOpenFile, resolveRequested, onResolveRequestHandled }: GitChangesPanelProps) {
   const { t } = useTranslation('git');
   const { toast } = useToast();
 
@@ -133,6 +136,9 @@ export function GitChangesPanel({ repoId, onChanged, onDirtyChange, onOpenFile }
   // Path of the conflicted file whose merge-resolver is open (mutually
   // exclusive with `selected`'s plain diff).
   const [resolving, setResolving] = useState<string | null>(null);
+  // Whether that file's Merge window is open. Lives here so the Resolve
+  // buttons can reopen it for the file that is already selected.
+  const [mergeOpen, setMergeOpen] = useState(false);
   const [patch, setPatch] = useState<string>('');
   const [diffLoading, setDiffLoading] = useState(false);
   const [diffError, setDiffError] = useState('');
@@ -206,23 +212,38 @@ export function GitChangesPanel({ repoId, onChanged, onDirtyChange, onOpenFile }
     loadDiff(sel);
   }, [loadDiff, resolving, confirmResolverDiscard]);
 
-  // Open the merge-conflict resolver for a conflicted path (replaces the plain
-  // diff in the center pane).
-  const selectConflict = useCallback(async (path: string) => {
-    if (resolving === path) return; // already open
+  // Show the merge-conflict resolver for a conflicted path (replaces the plain
+  // diff in the center pane). `openWindow` (the Resolve buttons) also opens the
+  // Merge window; a plain row click only selects the file.
+  const selectConflict = useCallback(async (path: string, openWindow = false) => {
+    if (resolving === path) {
+      if (openWindow) setMergeOpen(true);
+      return;
+    }
     if (resolving && !(await confirmResolverDiscard())) return;
     setSelected(null);
     setPatch('');
-    setContinueMerge(false);
+    setMergeOpen(openWindow);
     setResolving(path);
   }, [resolving, confirmResolverDiscard]);
+
+  // Resolve pressed in the operation banner: re-read status (it may be stale or
+  // not loaded yet), then open the current conflicted file, or the first one.
+  useEffect(() => {
+    if (!resolveRequested) return;
+    onResolveRequestHandled?.();
+    void loadStatus().then((st) => {
+      const paths = st?.conflicted ?? [];
+      const target = resolving && paths.includes(resolving) ? resolving : paths[0];
+      if (target) void selectConflict(target, true);
+    });
+  }, [resolveRequested, onResolveRequestHandled, loadStatus, resolving, selectConflict]);
 
   // After a conflict is resolved (written + staged, or staged as-is) refresh
   // status; the cleanup effect then drops the resolver as the file leaves the
   // conflicted list.
   // Resolving one file moves straight on to the next conflicted one, with the
   // Merge window already open (JetBrains walks the list the same way).
-  const [continueMerge, setContinueMerge] = useState(false);
   const onConflictResolved = useCallback(async () => {
     const done = resolving;
     setResolving(null);
@@ -230,7 +251,7 @@ export function GitChangesPanel({ repoId, onChanged, onDirtyChange, onOpenFile }
     onChanged?.();
     const next = st?.conflicted.find((p) => p !== done);
     if (next) {
-      setContinueMerge(true);
+      setMergeOpen(true);
       setResolving(next);
     }
   }, [resolving, loadStatus, onChanged]);
@@ -389,7 +410,8 @@ export function GitChangesPanel({ repoId, onChanged, onDirtyChange, onOpenFile }
               <ConflictGroup
                 paths={status.conflicted}
                 activePath={resolving}
-                onResolve={selectConflict}
+                onSelect={(p) => void selectConflict(p)}
+                onResolve={(p) => void selectConflict(p, true)}
               />
               <FileGroup
                 title={t('changes.staged')}
@@ -479,7 +501,8 @@ export function GitChangesPanel({ repoId, onChanged, onDirtyChange, onOpenFile }
             path={resolving}
             onResolved={onConflictResolved}
             onDirtyChange={handleResolverDirty}
-            autoOpen={continueMerge}
+            mergeOpen={mergeOpen}
+            onMergeOpenChange={setMergeOpen}
             remaining={status?.conflicted.length ?? 0}
           />
         ) : !selected ? (
@@ -638,10 +661,11 @@ function FileGroup({
 // which opens the JetBrains-style resolver in the center pane. The Resolve
 // button is always visible (not hover-only) since it's the intended next step.
 function ConflictGroup({
-  paths, activePath, onResolve,
+  paths, activePath, onSelect, onResolve,
 }: {
   paths: string[];
   activePath: string | null;
+  onSelect: (path: string) => void;
   onResolve: (path: string) => void;
 }) {
   const { t } = useTranslation('git');
@@ -661,7 +685,7 @@ function ConflictGroup({
           >
             <button
               type="button"
-              onClick={() => onResolve(p)}
+              onClick={() => onSelect(p)}
               className="flex-1 min-w-0 flex items-center gap-1.5 pl-3 py-1 text-left"
               title={p}
             >

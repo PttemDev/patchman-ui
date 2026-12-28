@@ -435,6 +435,11 @@ export function GitPanel({ tab }: { tab: Tab }) {
   }, []);
   const goResolve = useCallback(() => updateTab(tab.id, { gitView: 'changes' }), [tab.id, updateTab]);
   const ops = useGitRepoOps(localRepo, { onDone: afterOp, onConflicts: goResolve });
+  // The banner's Resolve also opens the Merge window. Kept as a request because
+  // the Changes panel may not be mounted yet; the panel clears it.
+  const [resolveRequested, setResolveRequested] = useState(false);
+  const clearResolveRequest = useCallback(() => setResolveRequested(false), []);
+  const openResolve = useCallback(() => { goResolve(); setResolveRequested(true); }, [goResolve]);
 
   const currentBranch = refs?.local.find((b) => b.current);
 
@@ -1040,7 +1045,7 @@ export function GitPanel({ tab }: { tab: Tab }) {
       </div>
 
       {useLocal && localRepo && refs?.state.operation && (
-        <GitOperationBanner state={refs.state} run={ops.run} repoId={localRepo.id} onResolve={goResolve} />
+        <GitOperationBanner state={refs.state} run={ops.run} repoId={localRepo.id} onResolve={openResolve} />
       )}
       {useLocal && localRepo && (
         <>
@@ -1360,6 +1365,7 @@ export function GitPanel({ tab }: { tab: Tab }) {
             )}
             {mode === 'changes' && useLocal && localRepo && (
               <GitChangesPanel key={`changes-${localRepo.id}-${reloadKey}`} repoId={localRepo.id} connectionId={localRepo.connectionId} onChanged={() => { void loadLocalRepos(); setRefsKey((k) => k + 1); }} onDirtyChange={handleChangesDirty}
+                resolveRequested={resolveRequested} onResolveRequestHandled={clearResolveRequest}
                 onOpenFile={(p) => { updateTab(tab.id, { gitView: 'browse' }); openFile(p); }} />
             )}
           </div>

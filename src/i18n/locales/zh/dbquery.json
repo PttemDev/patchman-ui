@@ -23,6 +23,7 @@
     "read": "读取"
   },
   "badges": {
+    "legacyMongo": "v{{version}}",
     "rw": "R+W",
     "r": "R"
   },
@@ -109,6 +110,7 @@
     "mongoAuthHintBoth": "MongoDB 在“{{db}}”和“admin”中都拒绝了该用户名和密码。请检查它们，或在认证数据库中填写创建该用户的数据库。",
     "directFallback": "副本集以 {{members}} 这些名称公布其成员，而此后端无法解析这些名称，因此 PatchMan 直接连接到了 {{host}}。连接可用；如需自动故障转移，请让这些名称在这里可解析（DNS 或 /etc/hosts）。",
     "directFallbackSecondary": "{{host}} 不是主节点，因此只能读取。",
+    "legacyMongo": "此服务器运行 MongoDB {{version}}。PatchMan 可以读取并执行基本写入；脚本、索引更改和 $out 需要 4.2 或更高版本。",
     "mongoDnsHint": "无法从此后端解析副本集成员的名称。请将它们添加到 DNS 或 /etc/hosts，或只填写一个主机。"
   },
   "panel": {
@@ -627,6 +629,7 @@
     "savedQueries": "已保存查询",
     "rwTitle": "读写——允许写入语句",
     "readonlyTitle": "只读",
+    "legacyMongoTitle": "此服务器运行 MongoDB {{version}}。PatchMan 可以读取并执行基本写入；脚本、索引更改和 $out 需要 4.2 或更高版本。",
     "share": "共享",
     "rwMode": "读写模式",
     "tables": "表",
@@ -686,6 +689,7 @@
     "count_other": "{{count}} 个索引",
     "create": "创建索引",
     "readOnlyHint": "在此连接上启用读写（且为所有者或共同所有者）才能更改索引。",
+    "legacyHint": "只有 MongoDB 4.2 或更高版本才能更改索引；此服务器运行 {{version}}。",
     "colName": "名称",
     "colKeys": "键",
     "colProps": "属性",

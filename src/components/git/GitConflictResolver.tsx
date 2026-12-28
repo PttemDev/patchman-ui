@@ -81,10 +81,11 @@ function markerLines(block: ConflictBlock): string[] {
 // refresh status (the file then leaves the conflicted list). A full-file "Edit
 // raw" escape hatch reuses the same working-tree editor for manual resolution.
 export function GitConflictResolver({
-  repoId, path, onResolved, onDirtyChange, autoOpen = false, remaining = 0,
+  repoId, path, onResolved, onDirtyChange, mergeOpen, onMergeOpenChange, remaining = 0,
 }: {
-  /** Open the Merge window right away (moving on from the previous file). */
-  autoOpen?: boolean;
+  /** Whether the Merge window is open (3-pane layout only). */
+  mergeOpen: boolean;
+  onMergeOpenChange: (open: boolean) => void;
   /** Conflicted files left in the repo, this one included. */
   remaining?: number;
   repoId: string;
@@ -146,9 +147,6 @@ export function GitConflictResolver({
     try { localStorage.setItem(LAYOUT_KEY, l); } catch { /* storage blocked */ }
   };
   const firstBlock = conflictSegs[0]?.kind === 'conflict' ? conflictSegs[0].block : null;
-  // The Merge window opens on request, or by itself when moving on from the
-  // previous file.
-  const [mergeOpen, setMergeOpen] = useState(autoOpen);
 
   const acceptAll = useCallback((choice: Exclude<Choice, 'edit'>) => {
     setChoices(() => {
@@ -198,14 +196,14 @@ export function GitConflictResolver({
       await gitAPI.writeFile(repoId, { path, content: assembled });
       await gitAPI.stage(repoId, { path });
       toast({ title: t('toast.conflictResolved'), description: t('toast.writtenStaged', { path }) });
-      setMergeOpen(false);
+      onMergeOpenChange(false);
       onResolved();
     } catch (err) {
       setActionError(extractErr(err, t('errors.markResolved')));
     } finally {
       setMarking(false);
     }
-  }, [repoId, path, assembled, toast, onResolved, t]);
+  }, [repoId, path, assembled, toast, onResolved, onMergeOpenChange, t]);
 
   // Plain Save: write the assembled (possibly partial) file WITHOUT staging,
   // then reload so the segments re-parse from disk.
@@ -398,7 +396,7 @@ export function GitConflictResolver({
         resolvedCount={resolvedCount}
         onAcceptAllCurrent={() => acceptAll('current')}
         onAcceptAllIncoming={() => acceptAll('incoming')}
-        onEditRaw={() => { setMergeOpen(false); enterRaw(); }}
+        onEditRaw={() => { onMergeOpenChange(false); enterRaw(); }}
         layout={layout}
         onLayout={setLayout}
         inDialog={layout === 'three'}
@@ -475,11 +473,11 @@ export function GitConflictResolver({
       <div className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
         <p className="text-xs text-muted-foreground">{t('resolver3.windowHint', { resolved: resolvedCount, total })}</p>
         {remaining > 1 && <p className="text-[11px] text-muted-foreground">{t('resolver3.filesLeft', { count: remaining })}</p>}
-        <Button size="sm" className="gap-1.5" onClick={() => setMergeOpen(true)}>
+        <Button size="sm" className="gap-1.5" onClick={() => onMergeOpenChange(true)}>
           <Columns3 className="h-3.5 w-3.5" /> {t('resolver3.openWindow')}
         </Button>
       </div>
-      <Dialog open={mergeOpen} onOpenChange={setMergeOpen}>
+      <Dialog open={mergeOpen} onOpenChange={onMergeOpenChange}>
         <DialogContent className="flex h-[90vh] w-[96vw] max-w-[1600px] flex-col gap-0 overflow-hidden p-0">
           <DialogTitle className="sr-only">{t('resolver3.title', { path })}</DialogTitle>
           {resolverBody}

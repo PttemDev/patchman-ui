@@ -1,4 +1,13 @@
 {
+  "usage": {
+    "used": "用量：{{value}}",
+    "usedOf": "用量：{{value}}（占限制的 {{percent}}%）",
+    "usedUnknown": "用量未知",
+    "limit": "限制：{{value}}",
+    "noLimit": "无限制（至少一个容器未设置）",
+    "request": "请求：{{value}}",
+    "noRequest": "未设置请求"
+  },
   "roles": {
     "read": "读",
     "write": "写",

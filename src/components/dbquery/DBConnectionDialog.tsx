@@ -798,6 +798,9 @@ export function DBConnectionDialog({ open, onOpenChange, editing, template = nul
                 {testResult.ok && testResult.authSource && (
                   <span className="block mt-0.5">{t('connection.authSourceFellBack', { db: testResult.authSource })}</span>
                 )}
+                {testResult.ok && testResult.legacyVersion && (
+                  <span className="block mt-0.5">{t('connection.legacyMongo', { version: testResult.legacyVersion })}</span>
+                )}
                 {testResult.ok && testResult.directHost && (
                   <span className="block mt-0.5">
                     {t('connection.directFallback', { host: testResult.directHost, members: (testResult.members ?? []).join(', ') })}
@@ -942,6 +945,8 @@ interface TestResult {
   directHost?: string;
   directPrimary?: boolean;
   members?: string[];
+  /** Mongo server before 4.2, reached through the legacy driver. */
+  legacyVersion?: string;
 }
 
 const MONGO_URI_OPTIONS = [

@@ -1,4 +1,13 @@
 {
+  "usage": {
+    "used": "Kullanım: {{value}}",
+    "usedOf": "Kullanım: {{value}} (limitin %{{percent}} kadarı)",
+    "usedUnknown": "Kullanım bilinmiyor",
+    "limit": "Limit: {{value}}",
+    "noLimit": "Limit yok (en az bir container limitsiz)",
+    "request": "Request: {{value}}",
+    "noRequest": "Request yok"
+  },
   "roles": {
     "read": "okuma",
     "write": "yazma",

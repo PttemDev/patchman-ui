@@ -23,6 +23,7 @@
     "read": "lectura"
   },
   "badges": {
+    "legacyMongo": "v{{version}}",
     "rw": "R+W",
     "r": "R"
   },
@@ -109,6 +110,7 @@
     "mongoAuthHintBoth": "MongoDB rechazó el usuario y la contraseña tanto en «{{db}}» como en «admin». Revísalos o indica en Auth source la base de datos en la que se creó el usuario.",
     "directFallback": "El replica set anuncia a sus miembros como {{members}}, nombres que este backend no puede resolver, así que PatchMan se conectó directamente a {{host}}. Funciona; para la conmutación automática por error, haz que esos nombres se resuelvan aquí (DNS o /etc/hosts).",
     "directFallbackSecondary": "{{host}} no es el primario, así que solo funcionan las lecturas.",
+    "legacyMongo": "Este servidor ejecuta MongoDB {{version}}. PatchMan puede leer y hacer escrituras básicas; los scripts, los cambios de índices y $out requieren 4.2 o posterior.",
     "mongoDnsHint": "Los nombres de los miembros del replica set no se pueden resolver desde este backend. Añádelos al DNS o a /etc/hosts, o indica un solo host."
   },
   "panel": {
@@ -627,6 +629,7 @@
     "savedQueries": "Consultas guardadas",
     "rwTitle": "Lectura-escritura — se permiten sentencias de escritura",
     "readonlyTitle": "Solo lectura",
+    "legacyMongoTitle": "Este servidor ejecuta MongoDB {{version}}. PatchMan puede leer y hacer escrituras básicas; los scripts, los cambios de índices y $out requieren 4.2 o posterior.",
     "share": "Compartir",
     "rwMode": "Modo lectura-escritura",
     "tables": "Tablas",
@@ -686,6 +689,7 @@
     "count_other": "{{count}} índices",
     "create": "Crear índice",
     "readOnlyHint": "Activa lectura-escritura en esta conexión (y sé su propietario o copropietario) para cambiar índices.",
+    "legacyHint": "Los índices solo se pueden cambiar en MongoDB 4.2 o posterior; este servidor ejecuta {{version}}.",
     "colName": "Nombre",
     "colKeys": "Claves",
     "colProps": "Propiedades",

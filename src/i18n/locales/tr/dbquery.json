@@ -23,6 +23,7 @@
     "read": "okuma"
   },
   "badges": {
+    "legacyMongo": "v{{version}}",
     "rw": "R+W",
     "r": "R"
   },
@@ -109,6 +110,7 @@
     "mongoAuthHintBoth": "MongoDB kullanıcı adı ve şifreyi hem “{{db}}” hem “admin” veritabanında reddetti. Bilgileri kontrol edin ya da kullanıcının oluşturulduğu veritabanını Auth source'a yazın.",
     "directFallback": "Replica set üyelerini {{members}} adlarıyla tanıtıyor ve bu sunucu bu adları çözemiyor; PatchMan doğrudan {{host}} adresine bağlandı. Bağlantı çalışır; otomatik failover için bu adların burada çözülmesi gerekir (DNS ya da /etc/hosts).",
     "directFallbackSecondary": "{{host}} primary değil, yalnızca okuma yapılabilir.",
+    "legacyMongo": "Bu sunucu MongoDB {{version}} çalıştırıyor. PatchMan okuma ve temel yazma yapabilir; script, indeks değişikliği ve $out için 4.2 ya da üstü gerekir.",
     "mongoDnsHint": "Replica set üyelerinin adları bu sunucudan çözülemiyor. Adları DNS'e ya da /etc/hosts'a ekleyin veya tek bir host girin."
   },
   "panel": {
@@ -627,6 +629,7 @@
     "savedQueries": "Kayıtlı sorgular",
     "rwTitle": "Okuma-yazma — yazma ifadelerine izin verilir",
     "readonlyTitle": "Salt okunur",
+    "legacyMongoTitle": "Bu sunucu MongoDB {{version}} çalıştırıyor. PatchMan okuma ve temel yazma yapabilir; script, indeks değişikliği ve $out için 4.2 ya da üstü gerekir.",
     "share": "Paylaş",
     "rwMode": "Okuma-yazma modu",
     "tables": "Tablolar",
@@ -686,6 +689,7 @@
     "count_other": "{{count}} indeks",
     "create": "İndeks oluştur",
     "readOnlyHint": "İndeksleri değiştirmek için bu bağlantıda okuma-yazmayı aç (ve sahibi ya da ortak sahibi ol).",
+    "legacyHint": "İndeksler yalnızca MongoDB 4.2 ve üstünde değiştirilebilir; bu sunucu {{version}} çalıştırıyor.",
     "colName": "Ad",
     "colKeys": "Anahtarlar",
     "colProps": "Özellikler",

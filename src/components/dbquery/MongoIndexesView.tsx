@@ -48,7 +48,9 @@ export function MongoIndexesView({ conn, scope, target, tables, onTargetChange }
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState('');
   const [createOpen, setCreateOpen] = useState(false);
-  const canWrite = !!conn.allowWrite && (!conn.shared || conn.grantRole === 'write');
+  // A server before 4.2 is served by the legacy driver, which only lists indexes.
+  const legacyVersion = useDBConnectionStore((s) => s.schemas[conn.id]?.legacyVersion);
+  const canWrite = !legacyVersion && !!conn.allowWrite && (!conn.shared || conn.grantRole === 'write');
   // The collection picker and the field suggestions come from the schema.
   const loadSchema = useDBConnectionStore((s) => s.loadSchema);
   useEffect(() => { if (tables.length === 0) loadSchema(conn.id).catch(() => { /* picker stays as is */ }); }, [conn.id, tables.length, loadSchema]);
@@ -138,7 +140,7 @@ export function MongoIndexesView({ conn, scope, target, tables, onTargetChange }
         </Button>
         <div className="flex-1" />
         {list && <span className="text-[11px] text-muted-foreground">{t('mongoIndexes.count', { count: list.length })}</span>}
-        <Button size="sm" className="h-8 gap-1.5 text-xs" disabled={!target || !canWrite} title={canWrite ? undefined : t('mongoIndexes.readOnlyHint')} onClick={() => setCreateOpen(true)}>
+        <Button size="sm" className="h-8 gap-1.5 text-xs" disabled={!target || !canWrite} title={canWrite ? undefined : legacyVersion ? t('mongoIndexes.legacyHint', { version: legacyVersion }) : t('mongoIndexes.readOnlyHint')} onClick={() => setCreateOpen(true)}>
           <Plus className="h-3.5 w-3.5" /> {t('mongoIndexes.create')}
         </Button>
       </div>

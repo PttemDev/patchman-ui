@@ -23,6 +23,7 @@
     "read": "read"
   },
   "badges": {
+    "legacyMongo": "v{{version}}",
     "rw": "R+W",
     "r": "R"
   },
@@ -109,6 +110,7 @@
     "mongoAuthHintBoth": "MongoDB rejected the user name and password both in “{{db}}” and in “admin”. Check them, or enter the database the user was created in as Auth source.",
     "directFallback": "The replica set announces its members as {{members}}, names this backend cannot resolve, so PatchMan connected straight to {{host}}. That works; for automatic failover, make those names resolvable here (DNS or /etc/hosts).",
     "directFallbackSecondary": "{{host}} is not the primary, so only reads work.",
+    "legacyMongo": "This server runs MongoDB {{version}}. PatchMan reads it and runs basic writes; scripts, index changes and $out need 4.2 or newer.",
     "mongoDnsHint": "The replica set's member names cannot be resolved from this backend. Add them to DNS or /etc/hosts, or enter just one host."
   },
   "panel": {
@@ -627,6 +629,7 @@
     "savedQueries": "Saved queries",
     "rwTitle": "Read-write — write statements allowed",
     "readonlyTitle": "Read-only",
+    "legacyMongoTitle": "This server runs MongoDB {{version}}. PatchMan reads it and runs basic writes; scripts, index changes and $out need 4.2 or newer.",
     "share": "Share",
     "rwMode": "Read-write mode",
     "tables": "Tables",
@@ -686,6 +689,7 @@
     "count_other": "{{count}} indexes",
     "create": "Create index",
     "readOnlyHint": "Enable read-write on this connection (and be its owner or co-owner) to change indexes.",
+    "legacyHint": "Indexes can only be changed on MongoDB 4.2 or newer; this server runs {{version}}.",
     "colName": "Name",
     "colKeys": "Keys",
     "colProps": "Properties",

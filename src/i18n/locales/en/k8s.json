@@ -1,4 +1,13 @@
 {
+  "usage": {
+    "used": "Used: {{value}}",
+    "usedOf": "Used: {{value}} ({{percent}}% of the limit)",
+    "usedUnknown": "Usage unknown",
+    "limit": "Limit: {{value}}",
+    "noLimit": "No limit (at least one container sets none)",
+    "request": "Request: {{value}}",
+    "noRequest": "No request"
+  },
   "roles": {
     "read": "read",
     "write": "write",

@@ -305,6 +305,14 @@ export function DBSidebar() {
                           >
                             {conn.allowWrite ? t('badges.rw') : t('badges.r')}
                           </span>
+                          {schemas[conn.id]?.legacyVersion && (
+                            <span
+                              title={t('sidebar.legacyMongoTitle', { version: schemas[conn.id].legacyVersion })}
+                              className="shrink-0 rounded border border-amber-500/40 px-1 text-[8px] font-bold leading-[1.4] text-amber-600 dark:text-amber-400 cursor-default"
+                            >
+                              {t('badges.legacyMongo', { version: schemas[conn.id].legacyVersion })}
+                            </span>
+                          )}
                           {/* Scope badges — both icons when the connection
                               is dual-written, the missing one greyed-out
                               when only one BE accepted the write. */}

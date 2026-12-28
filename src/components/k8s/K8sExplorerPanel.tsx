@@ -236,7 +236,8 @@ function formatMemKube(bytes: number | undefined): string {
     i += 1;
   }
   const s = v >= 100 ? v.toFixed(0) : v >= 10 ? v.toFixed(1) : v.toFixed(2);
-  return `${s.replace(/\.?0+$/, '')}${units[i]}`;
+  // Only decimals lose trailing zeros: "120" must not become "12".
+  return `${s.includes('.') ? s.replace(/\.?0+$/, '') : s}${units[i]}`;
 }
 
 type DetailTab = 'overview' | 'yaml' | 'describe' | 'logs' | 'terminal' | 'metrics' | 'events' | 'pods' | 'revisions';
@@ -1766,6 +1767,31 @@ function CopyButton({ value, title, className }: { value: string; title?: string
   );
 }
 
+// "83m / 500m": live usage against the pod's limit, amber from 75 % and red
+// from 90 % of it. "∞" = no limit (some container sets none). `known` is false
+// when the backend predates limits in the list — then only the usage shows.
+function UsageCell({ used, limit, request, known, format }: {
+  used?: number; limit?: number; request?: number; known: boolean; format: (v: number) => string;
+}) {
+  const { t } = useTranslation('k8s');
+  const ratio = used != null && limit ? used / limit : 0;
+  const title = known ? [
+    used == null ? t('usage.usedUnknown') : limit
+      ? t('usage.usedOf', { value: format(used), percent: Math.round(ratio * 100) })
+      : t('usage.used', { value: format(used) }),
+    limit ? t('usage.limit', { value: format(limit) }) : t('usage.noLimit'),
+    request ? t('usage.request', { value: format(request) }) : t('usage.noRequest'),
+  ].join('\n') : undefined;
+  return (
+    <span className="font-mono tabular-nums text-muted-foreground whitespace-nowrap" title={title}>
+      <span className={cn(ratio >= 0.9 ? 'text-red-500' : ratio >= 0.75 && 'text-amber-600 dark:text-amber-400')}>
+        {used == null ? '—' : format(used)}
+      </span>
+      {known && <span className="text-muted-foreground/60"> / {limit ? format(limit) : '∞'}</span>}
+    </span>
+  );
+}
+
 // ── Cell renderer ──────────────────────────────────────────────────────────
 function CellValue({ col, row, metric }: { col: string; row: ResourceRow; metric?: K8sPodMetrics }) {
   if (col.startsWith('extra:')) {
@@ -1803,15 +1829,13 @@ function CellValue({ col, row, metric }: { col: string; row: ResourceRow; metric
       return <span className="font-mono text-muted-foreground whitespace-nowrap">{row.ready || '—'}</span>;
     case 'cpu':
       return (
-        <span className="font-mono tabular-nums text-muted-foreground whitespace-nowrap" title={metric ? `${metric.cpuMilli} millicores` : undefined}>
-          {metric ? `${metric.cpuMilli}m` : '—'}
-        </span>
+        <UsageCell used={metric?.cpuMilli} limit={row.resources?.cpuLimit} request={row.resources?.cpuRequest}
+          known={!!row.resources} format={(v) => `${Math.round(v)}m`} />
       );
     case 'memory':
       return (
-        <span className="font-mono tabular-nums text-muted-foreground whitespace-nowrap" title={metric ? `${metric.memBytes} bytes` : undefined}>
-          {metric ? formatMemKube(metric.memBytes) : '—'}
-        </span>
+        <UsageCell used={metric?.memBytes} limit={row.resources?.memLimit} request={row.resources?.memRequest}
+          known={!!row.resources} format={formatMemKube} />
       );
     case 'restarts':
       return (

@@ -7,6 +7,17 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.87.0',
+    date: '2026-12-28',
+    title: 'Connect to MongoDB 3.2 – 4.0, pod CPU and memory limits in the list, Resolve opens the Merge window',
+    changes: [
+      'MongoDB: servers from 3.2 to 4.0 now connect; before, PatchMan needed 4.2 or newer. Queries, explain, the schema, the index list and basic writes (insert, update, replace, delete) work. Scripts, index changes and $out still need 4.2, and the message says so. The connection test and the sidebar show the old version.',
+      'Kubernetes: the pod list shows each pod\'s CPU and memory limit next to its usage, like "83m / 500m". Usage turns amber from 75% and red from 90% of the limit; ∞ means no limit. Hover for the request.',
+      'Fix: Kubernetes memory of 100Mi and more lost its last zeros in the pod list and charts, so 120Mi was shown as 12Mi.',
+      'Git: the Resolve buttons, in the "Merge in progress" bar and on each conflicted file, now open the Merge window directly. Before, they did nothing when the file was already selected.',
+    ],
+  },
+  {
     version: '1.85.2',
     date: '2026-12-22',
     title: 'Fix: buttons moved while a commit or push was running',

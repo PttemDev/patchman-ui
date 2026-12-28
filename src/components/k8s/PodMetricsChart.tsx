@@ -54,7 +54,8 @@ function formatMem(bytes: number | undefined): string {
     i += 1;
   }
   const s = v >= 100 ? v.toFixed(0) : v >= 10 ? v.toFixed(1) : v.toFixed(2);
-  return `${s.replace(/\.?0+$/, '')}${units[i]}`;
+  // Only decimals lose trailing zeros: "120" must not become "12".
+  return `${s.includes('.') ? s.replace(/\.?0+$/, '') : s}${units[i]}`;
 }
 
 // CPU as kubectl top would: sub-core in millicores ("34m"), otherwise cores.
